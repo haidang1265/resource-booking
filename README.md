@@ -2,7 +2,7 @@
 
 Dự án cá nhân cuối kỳ — CSE3045 Học theo dự án Khoa học và Kỹ thuật, Trường Đại học Việt Nhật.
 
-> **Trạng thái:** đang phát triển. Bắt đầu ngày 06/12/2026. Đã có: đăng nhập, ba vai trò, dữ liệu mẫu, mô hình dữ liệu và chống trùng lịch ở cơ sở dữ liệu. Chưa có: giao diện lịch, đặt/duyệt/hủy, email.
+> **Trạng thái:** đang phát triển. Bắt đầu ngày 06/12/2026. Đã có: đăng nhập, ba vai trò, dữ liệu mẫu, quản lý tài nguyên qua trang quản trị, quy tắc đặt lịch và chống trùng lịch (tầng nghiệp vụ và cơ sở dữ liệu). Chưa có: giao diện lịch và đặt chỗ cho người dùng, duyệt/hủy, email.
 > Mục "Chức năng" dưới đây là **mục tiêu**, chưa phải kết quả đã kiểm chứng. Kết quả thực tế ghi ở `docs/PLAN.md` và `docs/TEST-REPORT.md`.
 
 ## Bài toán
@@ -41,7 +41,7 @@ Yêu cầu: Python 3.10 trở lên và PostgreSQL 14 trở lên. Không cần Do
    ```
 3. Sao chép `.env.example` thành `.env`, điền `SECRET_KEY` và `DB_PASSWORD`. Khi phát triển để `DEBUG=true`.
 4. Tạo bảng: `python manage.py migrate`. Nếu báo thiếu quyền tạo tiện ích `btree_gist`, chạy `CREATE EXTENSION btree_gist;` trong cơ sở dữ liệu đó bằng tài khoản `postgres`, rồi migrate lại.
-5. Tạo người dùng mẫu: `python manage.py seed_users`. Gồm `admin`, `duyet1`, `nhanvien1`, `nhanvien2`. Khi `DEBUG=true` dùng mật khẩu mẫu ghi trong `accounts/management/commands/seed_users.py`; nếu không, truyền `--password`.
+5. Tạo người dùng mẫu: `python manage.py seed_users`. Gồm `admin`, `duyet1`, `nhanvien1`, `nhanvien2`. Khi `DEBUG=true` dùng mật khẩu mẫu ghi trong `accounts/management/commands/seed_users.py`; nếu không, truyền `--password`. Sau đó chạy `python manage.py seed_resources` để tạo 5 tài nguyên mẫu (mở cửa thứ Hai đến thứ Sáu, 08:00–18:00). Quản lý tài nguyên tại http://127.0.0.1:8000/admin/ bằng tài khoản `admin`.
 6. Chạy: `python manage.py runserver`, mở http://127.0.0.1:8000/
 7. Chạy kiểm thử: `python manage.py test` (tài khoản PostgreSQL cần quyền tạo cơ sở dữ liệu thử).
 
@@ -54,7 +54,7 @@ README.md          Tổng quan, cách chạy
 config/            Cấu hình Django (đọc từ biến môi trường, xem .env.example)
 accounts/          Người dùng, vai trò, đăng nhập, kiểm quyền, lệnh seed_users
 resources/         Tài nguyên và giờ mở cửa
-bookings/          Lượt đặt và ràng buộc chống trùng lịch (chưa có tầng nghiệp vụ)
+bookings/          Lượt đặt, quy tắc nghiệp vụ (services.py), ràng buộc chống trùng lịch
 templates/         Giao diện
 docs/              Hồ sơ dự án (ý tưởng, yêu cầu, kế hoạch, rủi ro, kiến trúc, kiểm thử, bàn giao)
 ```

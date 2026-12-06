@@ -35,10 +35,10 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | ID | Công việc | CV | Giờ | Phụ thuộc |
 |---|---|---|---|---|
 | W2-01 | Model tài nguyên, giờ mở cửa, lượt đặt; migration; ràng buộc loại trừ (xong sớm ngày 07/12/2026) | 7 | 4 | W1-07 |
-| W2-02 | Quản lý tài nguyên qua trang quản trị | 7 | 2 | W2-01 |
+| W2-02 | Quản lý tài nguyên qua trang quản trị (xong 07/12/2026) | 7 | 2 | W2-01 |
 | W2-03 | Trang lịch tuần theo tài nguyên | 7 | 4 | W2-01 |
-| W2-04 | Tạo lượt đặt, kiểm tra BR-01 đến BR-07, thông báo lỗi dễ hiểu | 7 | 4 | W2-01 |
-| W2-05 | Test TC-01 đến TC-07 và test đồng thời TC-04 | 8 | 4 | W2-04 |
+| W2-04 | Tạo lượt đặt, kiểm tra BR-01 đến BR-07, thông báo lỗi dễ hiểu (tầng nghiệp vụ xong 07/12/2026; còn nối vào giao diện) | 7 | 4 | W2-01 |
+| W2-05 | Test TC-01 đến TC-07 và test đồng thời TC-04 (đã có ở tầng nghiệp vụ ngày 07/12/2026; còn kiểm qua giao diện) | 8 | 4 | W2-04 |
 
 ### Tuần 3: hoàn thiện nghiệp vụ và kiểm thử (khoảng 20 giờ)
 
@@ -112,6 +112,7 @@ Mốc tự kiểm tra:
 |---|---|---|
 | 06/12/2026 | Chọn đề tài; viết `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE` bản 0.1; khởi tạo repo cục bộ; dựng khung Django và mô hình người dùng có vai trò | GitHub chưa được liên kết nên repo mới ở dạng cục bộ (rủi ro R-07). Chốt stack Python, Django, PostgreSQL vì máy RAM 4GB (ADR-01). Chưa có PostgreSQL trong môi trường dựng khung nên migration chưa chạy thử trên cơ sở dữ liệu thật |
 | 07/12/2026 | Chủ dự án tự đẩy repo lên GitHub bằng file bundle. Làm đăng nhập, ba vai trò, seed; làm sớm mô hình tài nguyên, lượt đặt và ràng buộc chống trùng; dựng PostgreSQL 16 thử nghiệm để chạy 36 test; viết `TEST-REPORT.md` | Lần đẩy đầu bị từ chối vì repo đích đã có dự án khác; chuyển sang repo mới (rủi ro R-07 đã xử lý). Kiểm tra ngược: gỡ ràng buộc thì 8 luồng đặt cùng lúc đều thành công, chứng tỏ test đồng thời bắt được lỗi. Mới kiểm trên Linux, chưa trên máy Windows của chủ dự án (R-13) |
+| 07/12/2026 (lần 2) | Chủ dự án gộp bản cập nhật vào repo thành công (15 commit). Làm quản lý tài nguyên qua trang quản trị, lệnh `seed_resources`, tầng nghiệp vụ `bookings/services.py` với các quy tắc BR-01 đến BR-07, BR-11; 68 test đạt | Kiểm tra ngược 5 đột biến: 4 bị test bắt ngay, 1 lọt (bỏ kiểm tra trước trùng lịch) vì lỗi vẫn được dịch từ ràng buộc cơ sở dữ liệu; đã thêm test thứ tự báo lỗi nên đột biến này bị bắt. Chưa có giao diện lịch và đặt chỗ |
 
 ## 7. Sổ quản lý thay đổi
 
@@ -121,3 +122,5 @@ Mốc tự kiểm tra:
 | 07/12/2026 | Đăng nhập bằng tên đăng nhập, không dùng email | Dùng sẵn trường `username` của Django để đỡ tốn công | Không ảnh hưởng yêu cầu; email vẫn lưu cho thông báo |
 | 07/12/2026 | Hoãn mô hình `BookingSeries` (đặt lặp) sang W3-05 | Đặt lặp thuộc mức S, chưa cần cho luồng cốt lõi | Booking hiện chưa có trường `series`; sẽ thêm bằng migration khi làm US-10 |
 | 07/12/2026 | Làm sớm W2-01 trong tuần 1 | Phần đăng nhập xong sớm nên còn thời gian | Tuần 2 còn W2-02 đến W2-05 |
+| 07/12/2026 | Trang quản trị Django chỉ cho xem lượt đặt, không thêm hoặc sửa | Tránh vượt qua quy tắc nghiệp vụ ở `services.py` | Tạo, duyệt, hủy sẽ làm bằng giao diện riêng (W2-03, W2-04, W3-01) |
+| 07/12/2026 | Tham số đặt lịch (bước 15 phút, 30–240 phút, trước 30 ngày, tối đa 5 lượt) đưa vào `settings.py` | Cho phép đổi giá trị mà không sửa mã nghiệp vụ | Đổi giá trị phải ghi vào sổ này và `PROJECT.md` mục 7 |
