@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập · Đặt lịch tài nguyên{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Đăng nhập</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <p class="errors">Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng thử lại.</p>
+    {% endif %}
+    <label for="{{ form.username.id_for_label }}">Tên đăng nhập</label>
+    {{ form.username }}
+    <label for="{{ form.password.id_for_label }}">Mật khẩu</label>
+    {{ form.password }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <p><button type="submit">Đăng nhập</button></p>
+  </form>
+</div>
+{% endblock %}

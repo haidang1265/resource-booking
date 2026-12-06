@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Đặt lịch tài nguyên{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1f2937; background: #f9fafb; }
+    header { background: #1f2937; color: #fff; padding: .6rem 1rem; display: flex; align-items: center; gap: 1rem; }
+    header a { color: #fff; text-decoration: none; }
+    header .spacer { flex: 1; }
+    header form { margin: 0; }
+    main { max-width: 52rem; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; padding: 1rem 1.25rem; }
+    label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
+    input[type=text], input[type=password] { width: 100%; padding: .5rem; box-sizing: border-box; }
+    button { padding: .5rem 1rem; cursor: pointer; }
+    .errors { color: #b91c1c; }
+    .messages li { list-style: none; padding: .5rem .75rem; background: #eef2ff; border-radius: .25rem; margin-bottom: .5rem; }
+    .muted { color: #6b7280; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="{% url 'accounts:home' %}"><strong>Đặt lịch tài nguyên</strong></a>
+    <span class="spacer"></span>
+    {% if user.is_authenticated %}
+      <span>{{ user.get_full_name|default:user.username }} · {{ user.get_role_display }}</span>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Đăng xuất</button>
+      </form>
+    {% endif %}
+  </header>
+  <main>
+    {% if messages %}
+      <ul class="messages">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
