@@ -146,6 +146,15 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "dat-lich@example.invalid")
 
 
+# Quy tắc đặt lịch (docs/PROJECT.md, mục 7). Đổi giá trị ở đây, không sửa trong mã nghiệp vụ.
+
+BOOKING_STEP_MINUTES = 15  # BR-05: bước thời gian
+BOOKING_MIN_MINUTES = 30  # BR-05: thời lượng tối thiểu
+BOOKING_MAX_MINUTES = 240  # BR-05: thời lượng tối đa (4 giờ)
+BOOKING_MAX_ADVANCE_DAYS = 30  # BR-06: đặt trước tối đa
+BOOKING_MAX_ACTIVE_PER_USER = 5  # BR-07: số lượt đang hoạt động tối đa mỗi người
+
+
 # Tệp tĩnh
 
 STATIC_URL = "static/"
