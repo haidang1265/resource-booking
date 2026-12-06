@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# Bí mật và cấu hình cục bộ: không đưa vào repo
+.env
+*.pem
+
+# Công cụ và hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
