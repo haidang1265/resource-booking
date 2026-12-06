@@ -7,6 +7,7 @@ BookingRuleError với `code` để kiểm thử và `message` tiếng Việt ch
 from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -27,6 +28,10 @@ TOO_FAR = "TOO_FAR"
 OUTSIDE_HOURS = "OUTSIDE_HOURS"
 OVERLAP = "OVERLAP"
 QUOTA = "QUOTA"
+INVALID_TRANSITION = "INVALID_TRANSITION"
+REASON_REQUIRED = "REASON_REQUIRED"
+TOO_LATE = "TOO_LATE"
+SELF_APPROVAL = "SELF_APPROVAL"
 
 
 class BookingRuleError(Exception):
@@ -166,3 +171,103 @@ def create_booking(
     except IntegrityError:
         # Có người ghi chen vào giữa lúc kiểm tra và lúc ghi.
         raise _overlap_error(_find_conflict(resource, start, end)) from None
+
+
+# --- Duyệt, từ chối, hủy (BR-08, BR-09, BR-10) -------------------------------------------
+
+_S = Booking.Status
+
+# Bảng chuyển trạng thái hợp lệ (BR-09). Mọi chuyển khác bị cấm.
+ALLOWED_TRANSITIONS = {
+    (_S.PENDING, _S.APPROVED),
+    (_S.PENDING, _S.REJECTED),
+    (_S.PENDING, _S.CANCELLED),
+    (_S.APPROVED, _S.CANCELLED),
+}
+
+_VERB = {_S.APPROVED: "duyệt", _S.REJECTED: "từ chối", _S.CANCELLED: "hủy"}
+
+
+def can_decide(actor: User, resource: Resource) -> bool:
+    """Người được duyệt/từ chối: quản trị, hoặc người duyệt được gán cho tài nguyên này."""
+    if actor.is_system_admin:
+        return True
+    return actor.role == User.Role.APPROVER and resource.approvers.filter(pk=actor.pk).exists()
+
+
+def can_cancel(actor: User, booking: Booking) -> bool:
+    """Chỉ người đặt hoặc quản trị được hủy (BR-08)."""
+    return actor.is_system_admin or booking.user_id == actor.pk
+
+
+def pending_for(actor: User, now: datetime | None = None):
+    """Hàng chờ duyệt của một người: các lượt chờ duyệt chưa kết thúc thuộc tài nguyên họ phụ trách."""
+    now = now or timezone.now()
+    queue = Booking.objects.filter(status=_S.PENDING, end_at__gt=now).select_related("resource", "user")
+    if actor.is_system_admin:
+        return queue.order_by("start_at")
+    if actor.role != User.Role.APPROVER:
+        return queue.none()
+    return queue.filter(resource__approvers=actor).order_by("start_at")
+
+
+def _lock(booking_id: int) -> Booking:
+    # Khóa dòng để hai người cùng xử lý một lượt đặt phải xếp hàng; người sau thấy trạng thái mới.
+    return Booking.objects.select_for_update(of=("self",)).select_related("resource").get(pk=booking_id)
+
+
+def _move(booking: Booking, new_status: str, actor: User, now: datetime, reason: str = "") -> Booking:
+    if (booking.status, new_status) not in ALLOWED_TRANSITIONS:
+        raise BookingRuleError(
+            INVALID_TRANSITION,
+            f"Lượt đặt này đang ở trạng thái '{Booking.Status(booking.status).label}' "
+            f"nên không thể {_VERB[new_status]}.",
+        )
+    booking.status = new_status
+    booking.decided_by = actor
+    booking.decided_at = now
+    booking.decision_reason = reason
+    booking.save(update_fields=["status", "decided_by", "decided_at", "decision_reason", "updated_at"])
+    return booking
+
+
+def approve_booking(actor: User, booking_id: int, now: datetime | None = None) -> Booking:
+    """Duyệt một lượt chờ duyệt. Không ai được tự duyệt lượt của chính mình."""
+    now = now or timezone.now()
+    with transaction.atomic():
+        booking = _lock(booking_id)
+        if not can_decide(actor, booking.resource):
+            raise PermissionDenied
+        if booking.user_id == actor.pk:
+            raise BookingRuleError(SELF_APPROVAL, "Bạn không thể tự duyệt lượt đặt của chính mình.")
+        # Kiểm trạng thái trước để người nhận lỗi biết lượt đã được xử lý rồi.
+        if (booking.status, _S.APPROVED) in ALLOWED_TRANSITIONS and booking.start_at <= now:
+            raise BookingRuleError(TOO_LATE, "Lượt đặt này đã quá giờ bắt đầu nên không thể duyệt nữa.")
+        return _move(booking, _S.APPROVED, actor, now)
+
+
+def reject_booking(actor: User, booking_id: int, reason: str, now: datetime | None = None) -> Booking:
+    """Từ chối một lượt chờ duyệt; bắt buộc có lý do (BR-10)."""
+    now = now or timezone.now()
+    reason = (reason or "").strip()
+    with transaction.atomic():
+        booking = _lock(booking_id)
+        if not can_decide(actor, booking.resource):
+            raise PermissionDenied
+        if (booking.status, _S.REJECTED) not in ALLOWED_TRANSITIONS:
+            return _move(booking, _S.REJECTED, actor, now)  # ném INVALID_TRANSITION
+        if not reason:
+            raise BookingRuleError(REASON_REQUIRED, "Hãy nhập lý do từ chối để người đặt biết.")
+        return _move(booking, _S.REJECTED, actor, now, reason)
+
+
+def cancel_booking(actor: User, booking_id: int, reason: str = "", now: datetime | None = None) -> Booking:
+    """Hủy lượt đặt trước giờ bắt đầu. Chỉ người đặt hoặc quản trị (BR-08)."""
+    now = now or timezone.now()
+    with transaction.atomic():
+        booking = _lock(booking_id)
+        if not can_cancel(actor, booking):
+            raise PermissionDenied
+        if (booking.status, _S.CANCELLED) in ALLOWED_TRANSITIONS and booking.start_at <= now:
+            raise BookingRuleError(TOO_LATE, "Lượt đặt này đã bắt đầu nên không thể hủy nữa.")
+        return _move(booking, _S.CANCELLED, actor, now, (reason or "").strip())
