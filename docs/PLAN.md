@@ -44,8 +44,8 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 
 | ID | Công việc | CV | Giờ | Phụ thuộc |
 |---|---|---|---|---|
-| W3-01 | Duyệt, từ chối, hủy; máy trạng thái BR-09 | 7 | 4 | W2-04 |
-| W3-02 | Kiểm thử quyền TC-08, TC-09, TC-13, TC-14 | 8 | 3 | W3-01 |
+| W3-01 | Duyệt, từ chối, hủy; máy trạng thái BR-09 (xong 07/12/2026, làm sớm; chưa ghi nhật ký, xem W3-03) | 7 | 4 | W2-04 |
+| W3-02 | Kiểm thử quyền TC-08, TC-09, TC-13, TC-14 (xong 07/12/2026 qua nghiệp vụ và view; còn kiểm tay) | 8 | 3 | W3-01 |
 | W3-03 | Nhật ký thao tác, trang xem nhật ký cho quản trị | 7 | 2 | W3-01 |
 | W3-04 | Email thông báo duyệt hoặc từ chối | 7 | 3 | W3-01 |
 | W3-05 | Đặt lặp hàng tuần (nếu đúng tiến độ) | 7 | 4 | W3-01 |
@@ -114,6 +114,7 @@ Mốc tự kiểm tra:
 | 07/12/2026 | Chủ dự án tự đẩy repo lên GitHub bằng file bundle. Làm đăng nhập, ba vai trò, seed; làm sớm mô hình tài nguyên, lượt đặt và ràng buộc chống trùng; dựng PostgreSQL 16 thử nghiệm để chạy 36 test; viết `TEST-REPORT.md` | Lần đẩy đầu bị từ chối vì repo đích đã có dự án khác; chuyển sang repo mới (rủi ro R-07 đã xử lý). Kiểm tra ngược: gỡ ràng buộc thì 8 luồng đặt cùng lúc đều thành công, chứng tỏ test đồng thời bắt được lỗi. Mới kiểm trên Linux, chưa trên máy Windows của chủ dự án (R-13) |
 | 07/12/2026 (lần 2) | Chủ dự án gộp bản cập nhật vào repo thành công (15 commit). Làm quản lý tài nguyên qua trang quản trị, lệnh `seed_resources`, tầng nghiệp vụ `bookings/services.py` với các quy tắc BR-01 đến BR-07, BR-11; 68 test đạt | Kiểm tra ngược 5 đột biến: 4 bị test bắt ngay, 1 lọt (bỏ kiểm tra trước trùng lịch) vì lỗi vẫn được dịch từ ràng buộc cơ sở dữ liệu; đã thêm test thứ tự báo lỗi nên đột biến này bị bắt. Chưa có giao diện lịch và đặt chỗ |
 | 07/12/2026 (lần 3) | Làm giao diện: danh sách tài nguyên, lịch tuần (`bookings/calendar.py`), form đặt chỗ, trang lượt đặt của tôi; 112 test đạt | Test đầu tiên của lịch bị sai vì chú thích màu cũng chứa chữ "Của bạn" nên khẳng định "không có" thất bại và khẳng định "có" đúng một cách vô nghĩa; đã sửa để kiểm nhãn trong ô. Kiểm tra ngược 11 đột biến ở lịch và view: bắt được cả 11. Chưa xem giao diện trên trình duyệt thật, chưa có duyệt, từ chối, hủy |
+| 07/12/2026 (lần 4) | Làm duyệt, từ chối, hủy: `approve_booking`, `reject_booking`, `cancel_booking`, bảng chuyển trạng thái, hàng chờ duyệt, nút hủy; 170 test đạt | Kiểm tra ngược 18 đột biến: lần đầu lọt 1 (thứ tự hàng chờ chỉ được thử bằng tài khoản quản trị), đã thêm test và đột biến này bị bắt. Test đồng thời duyệt/từ chối cùng lúc chạy lặp 8 lần đều ổn định. Chưa ghi nhật ký thao tác (BR-14), chưa email, chưa kiểm tay trên trình duyệt |
 
 ## 7. Sổ quản lý thay đổi
 
@@ -125,3 +126,4 @@ Mốc tự kiểm tra:
 | 07/12/2026 | Làm sớm W2-01 trong tuần 1 | Phần đăng nhập xong sớm nên còn thời gian | Tuần 2 còn W2-02 đến W2-05 |
 | 07/12/2026 | Trang quản trị Django chỉ cho xem lượt đặt, không thêm hoặc sửa | Tránh vượt qua quy tắc nghiệp vụ ở `services.py` | Tạo, duyệt, hủy sẽ làm bằng giao diện riêng (W2-03, W2-04, W3-01) |
 | 07/12/2026 | Tham số đặt lịch (bước 15 phút, 30–240 phút, trước 30 ngày, tối đa 5 lượt) đưa vào `settings.py` | Cho phép đổi giá trị mà không sửa mã nghiệp vụ | Đổi giá trị phải ghi vào sổ này và `PROJECT.md` mục 7 |
+| 07/12/2026 | Thêm BR-15 (không tự duyệt lượt của mình) và BR-16 (chỉ duyệt trước giờ bắt đầu; người duyệt chỉ xử lý tài nguyên được gán) | Hồ sơ gốc chưa nói rõ; tự duyệt làm mất ý nghĩa của bước duyệt, duyệt lượt đã qua giờ vô nghĩa | Nếu cơ quan nhỏ chỉ có một người duyệt kiêm đặt phòng thì người đó cần người khác (hoặc quản trị khác) duyệt hộ; có thể nới lại nếu bạn muốn |

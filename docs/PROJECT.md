@@ -89,6 +89,8 @@ Các giá trị cụ thể là mặc định, cấu hình được; đổi giá 
 | BR-12 | Đặt lặp (nếu làm): kiểm tra từng lần; nếu có lần trùng thì từ chối cả chuỗi và liệt kê các lần trùng. Quyết định này chốt để đơn giản hóa |
 | BR-13 | Thời gian lưu theo UTC; hiển thị và nhập theo giờ Việt Nam (Asia/Ho_Chi_Minh) |
 | BR-14 | Mọi thay đổi trạng thái được ghi nhật ký |
+| BR-15 | Không ai được tự duyệt lượt đặt của chính mình (kể cả quản trị). Thêm ngày 07/12/2026, xem sổ thay đổi trong `PLAN.md` |
+| BR-16 | Chỉ duyệt được lượt chưa đến giờ bắt đầu; từ chối thì không giới hạn. Người duyệt chỉ xử lý tài nguyên mình được gán; quản trị xử lý mọi tài nguyên. Thêm ngày 07/12/2026 |
 
 ## 8. Yêu cầu chức năng và phi chức năng
 

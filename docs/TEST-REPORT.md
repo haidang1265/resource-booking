@@ -9,10 +9,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 1 | 07/12/2026 | 36 | Đạt | Đăng nhập, phân quyền, dữ liệu mẫu người dùng, mô hình tài nguyên, ràng buộc chống trùng ở cơ sở dữ liệu |
 | 2 | 07/12/2026 | 68 | Đạt | Thêm tầng nghiệp vụ đặt lịch, quản trị tài nguyên, dữ liệu mẫu tài nguyên |
 | 3 | 07/12/2026 | 112 | Đạt | Thêm lưới lịch tuần (13 test) và các view: danh sách tài nguyên, lịch, form đặt, lượt đặt của tôi (31 test) |
+| 4 | 07/12/2026 | 170 | Đạt | Thêm duyệt, từ chối, hủy ở tầng nghiệp vụ (36 test) và qua view (22 test) |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 3: `accounts` 15, `resources` 13, `bookings` 84 (nghiệp vụ và CSDL 40, lịch 13, view 31). Lần 3 chạy khoảng 13 giây.
+Phân bổ lần 4: `accounts` 15, `resources` 13, `bookings` 142 (nghiệp vụ và CSDL 40, lịch 13, view đặt chỗ 31, duyệt/hủy nghiệp vụ 36, duyệt/hủy view 22). Lần 4 chạy khoảng 20 giây.
 
 **Chưa kiểm:** máy Windows của chủ dự án (xem R-13 trong `RISKS.md`).
 
@@ -29,15 +30,15 @@ Phân bổ lần 3: `accounts` 15, `resources` 13, `bookings` 84 (nghiệp vụ 
 | TC-05 Ngoài giờ mở cửa | Đạt | Nghiệp vụ, view | Trước giờ mở, sau giờ đóng, ngày nghỉ (thứ Bảy), vắt qua nửa đêm đều bị từ chối; kết thúc đúng giờ đóng thì được |
 | TC-06 Quá khứ hoặc quá 30 ngày | Đạt | Nghiệp vụ | Bắt đầu đúng lúc hiện tại và đúng 30 ngày sau vẫn được; quá 30 ngày bị từ chối |
 | TC-07 Quá thời lượng hoặc hạn mức | Đạt | Nghiệp vụ, view (phần thời lượng) | Dưới 30 phút, trên 4 giờ, giờ không tròn 15 phút đều bị từ chối. Lượt thứ 6 bị từ chối; lượt đã hủy hoặc đã kết thúc không tính; hạn mức tính riêng từng người |
-| TC-08 Nhân viên gọi đường dẫn duyệt | Một phần | Decorator | `approver_required` trả 403 cho nhân viên; chưa có đường dẫn duyệt thật để thử |
-| TC-09 Hủy lượt của người khác | Chưa kiểm tra | | Chưa có đường dẫn hủy |
+| TC-08 Nhân viên gọi đường dẫn duyệt | Đạt | Nghiệp vụ, view | Nhân viên POST thẳng vào duyệt hoặc từ chối nhận 403 và trạng thái không đổi; người duyệt không được gán tài nguyên cũng bị 403; chưa đăng nhập bị chuyển tới trang đăng nhập; thiếu mã CSRF bị 403; GET bị 405 |
+| TC-09 Hủy lượt của người khác | Đạt | Nghiệp vụ, view | Nhân viên khác và người duyệt không phải chủ lượt bị 403; chủ lượt và quản trị hủy được; không hủy được sau giờ bắt đầu |
 | TC-10 Hủy rồi đặt lại | Đạt | Nghiệp vụ, CSDL | Lượt đã hủy hoặc bị từ chối không chiếm chỗ; không thể "sống lại" lượt vào khung đã bị đặt |
 | TC-11 Đặt lặp có lần trùng | Chưa kiểm tra | | Chưa làm đặt lặp (mức S) |
 | TC-12 Nửa đêm, cuối tháng | Một phần | Nghiệp vụ, CSDL | Lưu UTC đúng cho ca 00:30 giờ Việt Nam; lượt vắt qua nửa đêm bị từ chối; chưa kiểm hiển thị và cuối tháng |
-| TC-13 Chuyển trạng thái không hợp lệ | Chưa kiểm tra | | Chưa có máy trạng thái |
-| TC-14 Từ chối không có lý do | Chưa kiểm tra | | Chưa có luồng từ chối |
+| TC-13 Chuyển trạng thái không hợp lệ | Đạt | Nghiệp vụ, view | Bảng chuyển trạng thái được kiểm đúng bằng BR-09; từ chối rồi duyệt, duyệt hai lần, hủy hai lần, hủy sau từ chối đều bị từ chối kèm thông báo; hai người xử lý cùng lúc thì chỉ một người thành công |
+| TC-14 Từ chối không có lý do | Đạt | Nghiệp vụ, view | Lý do rỗng, toàn khoảng trắng hoặc thiếu đều bị từ chối, lượt vẫn chờ duyệt; người đặt thấy lý do ở trang lượt đặt của tôi |
 
-Tổng hợp: 8 ca đạt (TC-01 đến TC-07 và TC-10), 2 ca một phần (TC-08, TC-12), 4 ca chưa kiểm tra (TC-09, TC-11, TC-13, TC-14).
+Tổng hợp: 12 ca đạt (TC-01 đến TC-10, TC-13, TC-14), 1 ca một phần (TC-12), 1 ca chưa kiểm tra (TC-11, đặt lặp chưa làm). Các ca đạt mới ở mức nghiệp vụ và view; chưa kiểm tay trên trình duyệt.
 
 ## 3. Kiểm thử ngoài danh sách TC
 
@@ -104,14 +105,37 @@ Giới hạn của phép kiểm: "bắt được" nghĩa là bộ test chạy th
 
 Một lỗi trong chính bộ test được phát hiện ở lần chạy đầu: chú thích màu của lịch luôn chứa chữ "Của bạn", nên khẳng định "không thấy Của bạn" thất bại, còn khẳng định "có Của bạn" đúng một cách vô nghĩa. Đã sửa để kiểm nhãn "Của bạn · Chờ duyệt" nằm trong ô.
 
+### 4.4. Duyệt, từ chối, hủy (lần 4)
+
+Sửa cố ý 18 chỗ trên bản sao ngoài repo, chạy `bookings.test_decisions` và `bookings.test_decision_views`. Kết quả cuối: 18 trên 18 bị bắt. Lần đầu lọt 1.
+
+| Nhóm đột biến | Kết quả |
+|---|---|
+| Cho tự duyệt; ai cũng được duyệt; người duyệt không cần được gán tài nguyên | Bắt được |
+| Từ chối không cần lý do | Bắt được |
+| Ai cũng được hủy; admin không được hủy hộ | Bắt được |
+| Hủy được sau giờ bắt đầu; duyệt được lượt đã quá giờ | Bắt được |
+| Thêm chuyển trạng thái trái BR-09 (từ chối rồi duyệt; đã duyệt rồi từ chối) | Bắt được |
+| Bỏ khóa dòng khi xử lý (test đồng thời) | Bắt được |
+| Không ghi người quyết định; bỏ lý do hủy | Bắt được |
+| Hàng chờ gồm lượt đã kết thúc | Bắt được |
+| Hàng chờ sắp ngược thứ tự (chỉ ở nhánh người duyệt thường) | Lọt lần đầu, đã thêm test, bắt được |
+| Trang của tôi hiện nút hủy cho lượt đã bắt đầu | Bắt được |
+| View từ chối bỏ lý do; view duyệt nhận GET | Bắt được |
+
+Đột biến lọt là một lỗ hổng của bộ test: test thứ tự hàng chờ chỉ thử bằng tài khoản quản trị. Đã sửa bằng cách thử cả người duyệt thường.
+
+Chưa thử đột biến "bỏ `approver_required` ở view" vì tầng nghiệp vụ vẫn chặn nhân viên (hai lớp bảo vệ), nên đột biến đó tương đương về hành vi.
+
 ## 5. Lỗi và sửa
 
 Chưa ghi nhận lỗi nào trong mã từ các test đã chạy. Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngược (mục 4.2) và đã bổ sung test. Mục này sẽ được cập nhật khi có lỗi thật, kèm commit sửa.
 
 ## 6. Hạn chế hiện tại
 
+- Nhật ký thao tác (BR-14) chưa có: duyệt, từ chối, hủy hiện chỉ lưu người và thời điểm quyết định trên chính lượt đặt, chưa có bảng nhật ký riêng.
 - Giao diện mới được kiểm bằng client kiểm thử của Django, chưa kiểm tay trên trình duyệt thật (bố cục, ô ngày giờ, màu lịch).
-- Test đồng thời chạy ở tầng ORM và tầng nghiệp vụ, chưa qua yêu cầu HTTP.
+- Test đồng thời chạy ở tầng ORM và tầng nghiệp vụ, chưa qua yêu cầu HTTP. Test đồng thời của duyệt/từ chối dựa vào lịch chạy luồng nên về lý thuyết có thể bỏ sót; đã chạy lặp 8 lần đều ổn định.
 - Giao dịch khóa dòng người dùng để giữ hạn mức đúng khi đặt đồng thời chưa có test đồng thời riêng.
 - Chưa đo hiệu năng (NFR-03).
 - Thông báo lỗi đã được kiểm là hiển thị đúng nội dung (NFR-04), nhưng chưa có người dùng thật đọc thử.
@@ -123,4 +147,5 @@ Chưa ghi nhận lỗi nào trong mã từ các test đã chạy. Một lỗ h�
 |---|---|
 | 07/12/2026 | Tạo báo cáo với kết quả 36 test và kiểm tra ngược cơ sở dữ liệu |
 | 07/12/2026 | Cập nhật lần chạy 2 (68 test), đối chiếu lại TC-01 đến TC-07, thêm kiểm tra ngược tầng nghiệp vụ |
+| 07/12/2026 | Cập nhật lần chạy 4 (170 test): TC-08, TC-09, TC-13, TC-14 đạt; thêm mục 4.4 |
 | 07/12/2026 | Cập nhật lần chạy 3 (112 test), thêm mức kiểm "view" cho TC-01, 02, 05, 07; thêm kiểm tra ngược giao diện (mục 4.3) |
