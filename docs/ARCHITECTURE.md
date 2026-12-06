@@ -184,3 +184,4 @@ manage.py  requirements.txt  .env.example
 | Ngày | Thay đổi |
 |---|---|
 | 06/12/2026 | Tạo tài liệu bản 0.1 |
+| 07/12/2026 | Ghi nhận khác biệt giữa thiết kế và mã: đăng nhập bằng `username` của Django; `Resource.name` là duy nhất; `OpeningHours` mỗi thứ một khoảng giờ; `BookingSeries` hoãn đến khi làm đặt lặp. Ràng buộc loại trừ `booking_no_overlap` đã cài trong migration (có bật `btree_gist`) và được kiểm chứng bằng test đồng thời, xem `TEST-REPORT.md` |

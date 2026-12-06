@@ -27,14 +27,14 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W1-04 | Thiết kế kiến trúc, dữ liệu, giao diện, API (`ARCHITECTURE.md`) | 4 | 3 | W1-02 | Xong (bản 0.1) |
 | W1-05 | Khởi tạo repo và khung Django | 6, 7 | 2 | W1-04 | Xong (06/12/2026, mới chạy `manage.py check`) |
 | W1-06 | Cài môi trường trên máy cá nhân (Python, PostgreSQL, VS Code), chạy được khung | 7 | 2 | W1-05 | Chưa |
-| W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Đang làm (đã có mô hình người dùng và migration; còn đăng nhập, dữ liệu mẫu) |
-| W1-08 | Đẩy repo lên GitHub, xác nhận người chấm truy cập được | 6 | 0,5 | | Chưa (chờ liên kết GitHub) |
+| W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Xong (07/12/2026, 15 test đạt trên PostgreSQL 16) |
+| W1-08 | Đẩy repo lên GitHub, xác nhận người chấm truy cập được | 6 | 0,5 | | Một phần: đã đẩy lên GitHub (07/12/2026); còn xác nhận quyền truy cập cho người chấm |
 
 ### Tuần 2: luồng cốt lõi chạy trọn (khoảng 18 giờ)
 
 | ID | Công việc | CV | Giờ | Phụ thuộc |
 |---|---|---|---|---|
-| W2-01 | Model tài nguyên, giờ mở cửa, lượt đặt; migration; ràng buộc loại trừ | 7 | 4 | W1-07 |
+| W2-01 | Model tài nguyên, giờ mở cửa, lượt đặt; migration; ràng buộc loại trừ (xong sớm ngày 07/12/2026) | 7 | 4 | W1-07 |
 | W2-02 | Quản lý tài nguyên qua trang quản trị | 7 | 2 | W2-01 |
 | W2-03 | Trang lịch tuần theo tài nguyên | 7 | 4 | W2-01 |
 | W2-04 | Tạo lượt đặt, kiểm tra BR-01 đến BR-07, thông báo lỗi dễ hiểu | 7 | 4 | W2-01 |
@@ -71,7 +71,7 @@ Nếu trượt tiến độ, cắt theo thứ tự: báo cáo sử dụng (US-12
 
 | Tuần | Mục tiêu tự đặt | Đầu ra dự kiến | Thời lượng, phụ thuộc | Kết quả thực tế và điều chỉnh |
 |---|---|---|---|---|
-| 1 (06–12/12) | Chốt đề tài, yêu cầu, thiết kế, kế hoạch; khung Django chạy; đăng nhập và vai trò | `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE`; repo có khung chạy | 16 giờ; cần cài môi trường | Đang thực hiện. Hồ sơ bản 0.1 đã xong ngày 06/12 |
+| 1 (06–12/12) | Chốt đề tài, yêu cầu, thiết kế, kế hoạch; khung Django chạy; đăng nhập và vai trò | `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE`; repo có khung chạy | 16 giờ; cần cài môi trường | Đang thực hiện. Đã xong hồ sơ bản 0.1, khung Django, đăng nhập và vai trò, dữ liệu mẫu, đẩy repo lên GitHub; làm sớm W2-01. Còn W1-06 (cài môi trường trên máy chủ dự án) và xác nhận quyền truy cập cho người chấm |
 | 2 (13–19/12) | Luồng đặt lịch cốt lõi chạy trọn, chống trùng | Mô hình dữ liệu, trang lịch, đặt chỗ, test TC-01..07 | 18 giờ; phụ thuộc W1-07 | Chưa đến hạn |
 | 3 (20–26/12) | Duyệt, hủy, phân quyền, nhật ký, email; thêm đặt lặp và `.ics` nếu kịp | Test TC-08..14, phản hồi người dùng thử | 20 giờ; phụ thuộc W2 | Chưa đến hạn |
 | 4 (27/12–02/01) | Nghiệm thu, bàn giao, báo cáo, diễn tập | Tag bản phát hành, `TEST-REPORT`, `RELEASE`, báo cáo, slide, demo | 18 giờ; phụ thuộc W3 | Chưa đến hạn |
@@ -111,9 +111,13 @@ Mốc tự kiểm tra:
 | Ngày | Đã làm | Vấn đề, quyết định |
 |---|---|---|
 | 06/12/2026 | Chọn đề tài; viết `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE` bản 0.1; khởi tạo repo cục bộ; dựng khung Django và mô hình người dùng có vai trò | GitHub chưa được liên kết nên repo mới ở dạng cục bộ (rủi ro R-07). Chốt stack Python, Django, PostgreSQL vì máy RAM 4GB (ADR-01). Chưa có PostgreSQL trong môi trường dựng khung nên migration chưa chạy thử trên cơ sở dữ liệu thật |
+| 07/12/2026 | Chủ dự án tự đẩy repo lên GitHub bằng file bundle. Làm đăng nhập, ba vai trò, seed; làm sớm mô hình tài nguyên, lượt đặt và ràng buộc chống trùng; dựng PostgreSQL 16 thử nghiệm để chạy 36 test; viết `TEST-REPORT.md` | Lần đẩy đầu bị từ chối vì repo đích đã có dự án khác; chuyển sang repo mới (rủi ro R-07 đã xử lý). Kiểm tra ngược: gỡ ràng buộc thì 8 luồng đặt cùng lúc đều thành công, chứng tỏ test đồng thời bắt được lỗi. Mới kiểm trên Linux, chưa trên máy Windows của chủ dự án (R-13) |
 
 ## 7. Sổ quản lý thay đổi
 
 | Ngày | Thay đổi | Lý do | Ảnh hưởng |
 |---|---|---|---|
 | 06/12/2026 | Bản kế hoạch đầu tiên | | |
+| 07/12/2026 | Đăng nhập bằng tên đăng nhập, không dùng email | Dùng sẵn trường `username` của Django để đỡ tốn công | Không ảnh hưởng yêu cầu; email vẫn lưu cho thông báo |
+| 07/12/2026 | Hoãn mô hình `BookingSeries` (đặt lặp) sang W3-05 | Đặt lặp thuộc mức S, chưa cần cho luồng cốt lõi | Booking hiện chưa có trường `series`; sẽ thêm bằng migration khi làm US-10 |
+| 07/12/2026 | Làm sớm W2-01 trong tuần 1 | Phần đăng nhập xong sớm nên còn thời gian | Tuần 2 còn W2-02 đến W2-05 |
