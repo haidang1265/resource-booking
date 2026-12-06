@@ -2,7 +2,7 @@
 
 Dự án cá nhân cuối kỳ — CSE3045 Học theo dự án Khoa học và Kỹ thuật, Trường Đại học Việt Nhật.
 
-> **Trạng thái:** đang phát triển, tuần 1 (khởi động và thiết kế). Bắt đầu ngày 06/12/2026.
+> **Trạng thái:** đang phát triển. Bắt đầu ngày 06/12/2026. Đã có: đăng nhập, ba vai trò, dữ liệu mẫu, mô hình dữ liệu và chống trùng lịch ở cơ sở dữ liệu. Chưa có: giao diện lịch, đặt/duyệt/hủy, email.
 > Mục "Chức năng" dưới đây là **mục tiêu**, chưa phải kết quả đã kiểm chứng. Kết quả thực tế ghi ở `docs/PLAN.md` và `docs/TEST-REPORT.md`.
 
 ## Bài toán
@@ -30,16 +30,32 @@ Python, Django, PostgreSQL, giao diện render ở máy chủ (template Django).
 
 ## Cách cài và chạy
 
-Phần này sẽ được hoàn thiện khi có bản chạy đầu tiên (xem `docs/PLAN.md`). Hiện tại repo mới có hồ sơ và khung dự án.
+Yêu cầu: Python 3.10 trở lên và PostgreSQL 14 trở lên. Không cần Docker.
+
+1. Tạo cơ sở dữ liệu trong PostgreSQL, ví dụ bằng psql: `CREATE DATABASE resource_booking;`
+2. Tạo môi trường ảo và cài thư viện:
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate        # Windows PowerShell; Linux/macOS: source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+3. Sao chép `.env.example` thành `.env`, điền `SECRET_KEY` và `DB_PASSWORD`. Khi phát triển để `DEBUG=true`.
+4. Tạo bảng: `python manage.py migrate`. Nếu báo thiếu quyền tạo tiện ích `btree_gist`, chạy `CREATE EXTENSION btree_gist;` trong cơ sở dữ liệu đó bằng tài khoản `postgres`, rồi migrate lại.
+5. Tạo người dùng mẫu: `python manage.py seed_users`. Gồm `admin`, `duyet1`, `nhanvien1`, `nhanvien2`. Khi `DEBUG=true` dùng mật khẩu mẫu ghi trong `accounts/management/commands/seed_users.py`; nếu không, truyền `--password`.
+6. Chạy: `python manage.py runserver`, mở http://127.0.0.1:8000/
+7. Chạy kiểm thử: `python manage.py test` (tài khoản PostgreSQL cần quyền tạo cơ sở dữ liệu thử).
+
+Đã kiểm chứng các bước trên Linux với Python 3.13 và PostgreSQL 16. **Chưa kiểm chứng trên Windows.**
 
 ## Cấu trúc repo
 
 ```
 README.md          Tổng quan, cách chạy
 config/            Cấu hình Django (đọc từ biến môi trường, xem .env.example)
-accounts/          Người dùng và vai trò
-resources/         Tài nguyên và giờ mở cửa (khung, chưa có mã)
-bookings/          Lượt đặt và quy tắc nghiệp vụ (khung, chưa có mã)
+accounts/          Người dùng, vai trò, đăng nhập, kiểm quyền, lệnh seed_users
+resources/         Tài nguyên và giờ mở cửa
+bookings/          Lượt đặt và ràng buộc chống trùng lịch (chưa có tầng nghiệp vụ)
+templates/         Giao diện
 docs/              Hồ sơ dự án (ý tưởng, yêu cầu, kế hoạch, rủi ro, kiến trúc, kiểm thử, bàn giao)
 ```
 
