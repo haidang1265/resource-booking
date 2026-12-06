@@ -7,4 +7,8 @@ app_name = "bookings"
 urlpatterns = [
     path("new/", views.new_booking, name="new"),
     path("mine/", views.my_bookings, name="mine"),
+    path("pending/", views.pending, name="pending"),
+    path("<int:pk>/cancel/", views.cancel, name="cancel"),
+    path("<int:pk>/approve/", views.approve, name="approve"),
+    path("<int:pk>/reject/", views.reject, name="reject"),
 ]

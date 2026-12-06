@@ -6,7 +6,7 @@
 <h2>Sắp diễn ra</h2>
 {% if upcoming %}
 <table>
-  <thead><tr><th>Tài nguyên</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mục đích</th><th>Trạng thái</th></tr></thead>
+  <thead><tr><th>Tài nguyên</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mục đích</th><th>Trạng thái</th><th></th></tr></thead>
   <tbody>
   {% for booking in upcoming %}
     <tr>
@@ -15,6 +15,14 @@
       <td>{{ booking.end_at|date:"d/m/Y H:i" }}</td>
       <td>{{ booking.purpose|default:"–" }}</td>
       <td><span class="badge">{{ booking.get_status_display }}</span></td>
+      <td>
+        {% if booking.start_at > now %}
+        <form method="post" action="{% url 'bookings:cancel' booking.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit">Hủy</button>
+        </form>
+        {% else %}<span class="muted">Đang diễn ra</span>{% endif %}
+      </td>
     </tr>
   {% endfor %}
   </tbody>

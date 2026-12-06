@@ -32,6 +32,8 @@
     td.mine { background: #bfdbfe; }
     .legend span { display: inline-block; padding: .1rem .5rem; margin-right: .5rem; border: 1px solid #e5e7eb; font-size: .85rem; }
     .row-nav { display: flex; justify-content: space-between; align-items: center; margin: .75rem 0; }
+    .inline { display: inline; margin: 0; }
+    .inline input[type=text] { width: 14rem; padding: .3rem; }
     .badge { font-size: .8rem; padding: .1rem .4rem; border-radius: .25rem; background: #e5e7eb; }
   </style>
 </head>
@@ -42,6 +44,7 @@
       <nav>
         <a href="{% url 'resources:list' %}">Tài nguyên</a>
         <a href="{% url 'bookings:mine' %}">Lượt đặt của tôi</a>
+        {% if user.is_approver %}<a href="{% url 'bookings:pending' %}">Chờ duyệt</a>{% endif %}
       </nav>
     {% endif %}
     <span class="spacer"></span>

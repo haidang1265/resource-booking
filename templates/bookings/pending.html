@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Chờ duyệt · Đặt lịch tài nguyên{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block content %}
+<h1>Chờ duyệt</h1>
+{% if queue %}
+<table>
+  <thead><tr><th>Tài nguyên</th><th>Người đặt</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mục đích</th><th>Xử lý</th></tr></thead>
+  <tbody>
+  {% for booking in queue %}
+    <tr>
+      <td>{{ booking.resource.name }}</td>
+      <td>{{ booking.user.get_full_name|default:booking.user.get_username }}</td>
+      <td>{{ booking.start_at|date:"d/m/Y H:i" }}</td>
+      <td>{{ booking.end_at|date:"d/m/Y H:i" }}</td>
+      <td>{{ booking.purpose|default:"–" }}</td>
+      <td>
+        <form method="post" action="{% url 'bookings:approve' booking.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit">Duyệt</button>
+        </form>
+        <form method="post" action="{% url 'bookings:reject' booking.pk %}" class="inline">
+          {% csrf_token %}
+          <input type="text" name="reason" placeholder="Lý do từ chối (bắt buộc)" maxlength="200" aria-label="Lý do từ chối">
+          <button type="submit">Từ chối</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="card">Không có lượt đặt nào đang chờ bạn duyệt.</p>
+{% endif %}
+{% endblock %}

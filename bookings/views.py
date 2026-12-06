@@ -4,15 +4,25 @@ import datetime as dt
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
+from accounts.permissions import approver_required
 from resources.models import Resource
 
 from .calendar import build_week, monday_of
 from .forms import BookingForm
 from .models import Booking
-from .services import BookingRuleError, create_booking
+from .services import (
+    BookingRuleError,
+    approve_booking,
+    cancel_booking,
+    create_booking,
+    pending_for,
+    reject_booking,
+)
 
 
 def _parse_date(value, default: dt.date) -> dt.date:
@@ -95,4 +105,60 @@ def my_bookings(request):
     mine = Booking.objects.filter(user=request.user).select_related("resource")
     upcoming = mine.filter(status__in=Booking.ACTIVE_STATUSES, end_at__gt=now).order_by("start_at")
     history = mine.exclude(pk__in=upcoming.values("pk")).order_by("-start_at")[:50]
-    return render(request, "bookings/mine.html", {"upcoming": upcoming, "history": history})
+    return render(request, "bookings/mine.html", {"upcoming": upcoming, "history": history, "now": now})
+
+
+def _run_decision(request, action, success_text, redirect_to, *args):
+    """Chạy một thao tác duyệt/từ chối/hủy. Lỗi quyền thành 403 (do Django xử lý), lỗi quy tắc thành thông báo."""
+    try:
+        booking = action(request.user, *args)
+    except Booking.DoesNotExist:
+        raise Http404 from None
+    except BookingRuleError as error:
+        messages.error(request, error.message)
+    else:
+        messages.success(request, success_text(booking))
+    return redirect(redirect_to)
+
+
+@require_POST
+@login_required
+def cancel(request, pk):
+    """Hủy lượt đặt (US-07, BR-08). Chỉ người đặt hoặc quản trị; quyền kiểm ở services."""
+    return _run_decision(
+        request,
+        lambda user, booking_pk: cancel_booking(user, booking_pk, request.POST.get("reason", ""), now=timezone.now()),
+        lambda booking: f"Đã hủy lượt đặt '{booking.resource.name}'.",
+        "bookings:mine",
+        pk,
+    )
+
+
+@approver_required
+def pending(request):
+    """Hàng chờ duyệt (US-06): các lượt chờ duyệt thuộc tài nguyên mà người xem phụ trách."""
+    return render(request, "bookings/pending.html", {"queue": pending_for(request.user, timezone.now())})
+
+
+@require_POST
+@approver_required
+def approve(request, pk):
+    return _run_decision(
+        request,
+        lambda user, booking_pk: approve_booking(user, booking_pk, now=timezone.now()),
+        lambda booking: f"Đã duyệt lượt đặt '{booking.resource.name}' của {booking.user.get_username()}.",
+        "bookings:pending",
+        pk,
+    )
+
+
+@require_POST
+@approver_required
+def reject(request, pk):
+    return _run_decision(
+        request,
+        lambda user, booking_pk: reject_booking(user, booking_pk, request.POST.get("reason", ""), now=timezone.now()),
+        lambda booking: f"Đã từ chối lượt đặt '{booking.resource.name}' của {booking.user.get_username()}.",
+        "bookings:pending",
+        pk,
+    )
