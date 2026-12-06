@@ -36,6 +36,10 @@ Phần này sẽ được hoàn thiện khi có bản chạy đầu tiên (xem `
 
 ```
 README.md          Tổng quan, cách chạy
+config/            Cấu hình Django (đọc từ biến môi trường, xem .env.example)
+accounts/          Người dùng và vai trò
+resources/         Tài nguyên và giờ mở cửa (khung, chưa có mã)
+bookings/          Lượt đặt và quy tắc nghiệp vụ (khung, chưa có mã)
 docs/              Hồ sơ dự án (ý tưởng, yêu cầu, kế hoạch, rủi ro, kiến trúc, kiểm thử, bàn giao)
 ```
 

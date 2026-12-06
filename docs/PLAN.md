@@ -25,9 +25,9 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W1-02 | User story, yêu cầu, quy tắc nghiệp vụ, ca kiểm thử (`PROJECT.md`) | 2, 3 | 3 | W1-01 | Xong (bản 0.1) |
 | W1-03 | Kế hoạch, rủi ro, quy ước Git (`PLAN.md`, `RISKS.md`) | 5, 6 | 2 | W1-02 | Xong (bản 0.1) |
 | W1-04 | Thiết kế kiến trúc, dữ liệu, giao diện, API (`ARCHITECTURE.md`) | 4 | 3 | W1-02 | Xong (bản 0.1) |
-| W1-05 | Khởi tạo repo và khung Django | 6, 7 | 2 | W1-04 | Đang làm |
+| W1-05 | Khởi tạo repo và khung Django | 6, 7 | 2 | W1-04 | Xong (06/12/2026, mới chạy `manage.py check`) |
 | W1-06 | Cài môi trường trên máy cá nhân (Python, PostgreSQL, VS Code), chạy được khung | 7 | 2 | W1-05 | Chưa |
-| W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Chưa |
+| W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Đang làm (đã có mô hình người dùng và migration; còn đăng nhập, dữ liệu mẫu) |
 | W1-08 | Đẩy repo lên GitHub, xác nhận người chấm truy cập được | 6 | 0,5 | | Chưa (chờ liên kết GitHub) |
 
 ### Tuần 2: luồng cốt lõi chạy trọn (khoảng 18 giờ)
@@ -110,7 +110,7 @@ Mốc tự kiểm tra:
 
 | Ngày | Đã làm | Vấn đề, quyết định |
 |---|---|---|
-| 06/12/2026 | Chọn đề tài; viết `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE` bản 0.1; khởi tạo repo cục bộ | GitHub chưa được liên kết nên repo mới ở dạng cục bộ (rủi ro R-07). Chốt stack Python, Django, PostgreSQL vì máy RAM 4GB (ADR-01) |
+| 06/12/2026 | Chọn đề tài; viết `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE` bản 0.1; khởi tạo repo cục bộ; dựng khung Django và mô hình người dùng có vai trò | GitHub chưa được liên kết nên repo mới ở dạng cục bộ (rủi ro R-07). Chốt stack Python, Django, PostgreSQL vì máy RAM 4GB (ADR-01). Chưa có PostgreSQL trong môi trường dựng khung nên migration chưa chạy thử trên cơ sở dữ liệu thật |
 
 ## 7. Sổ quản lý thay đổi
 
