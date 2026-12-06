@@ -18,11 +18,32 @@
     .errors { color: #b91c1c; }
     .messages li { list-style: none; padding: .5rem .75rem; background: #eef2ff; border-radius: .25rem; margin-bottom: .5rem; }
     .muted { color: #6b7280; }
+    header nav a { margin-right: .75rem; }
+    main.wide { max-width: 64rem; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #e5e7eb; padding: .35rem .5rem; text-align: left; }
+    table.cal th, table.cal td { text-align: center; font-size: .85rem; padding: .2rem; }
+    table.cal td.time { width: 3.5rem; color: #6b7280; }
+    td.closed { background: #f3f4f6; }
+    td.past { background: #fafafa; color: #9ca3af; }
+    td.free a { display: block; color: transparent; text-decoration: none; min-height: 1.2rem; }
+    td.free:hover { background: #dcfce7; }
+    td.booked { background: #fecaca; }
+    td.mine { background: #bfdbfe; }
+    .legend span { display: inline-block; padding: .1rem .5rem; margin-right: .5rem; border: 1px solid #e5e7eb; font-size: .85rem; }
+    .row-nav { display: flex; justify-content: space-between; align-items: center; margin: .75rem 0; }
+    .badge { font-size: .8rem; padding: .1rem .4rem; border-radius: .25rem; background: #e5e7eb; }
   </style>
 </head>
 <body>
   <header>
     <a href="{% url 'accounts:home' %}"><strong>Đặt lịch tài nguyên</strong></a>
+    {% if user.is_authenticated %}
+      <nav>
+        <a href="{% url 'resources:list' %}">Tài nguyên</a>
+        <a href="{% url 'bookings:mine' %}">Lượt đặt của tôi</a>
+      </nav>
+    {% endif %}
     <span class="spacer"></span>
     {% if user.is_authenticated %}
       <span>{{ user.get_full_name|default:user.username }} · {{ user.get_role_display }}</span>
@@ -32,7 +53,7 @@
       </form>
     {% endif %}
   </header>
-  <main>
+  <main{% block main_class %}{% endblock %}>
     {% if messages %}
       <ul class="messages">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
     {% endif %}

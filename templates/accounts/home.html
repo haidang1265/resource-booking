@@ -3,11 +3,12 @@
 <div class="card">
   <h1>Xin chào, {{ user.get_full_name|default:user.username }}</h1>
   <p>Vai trò của bạn: <strong>{{ user.get_role_display }}</strong>.</p>
+  <p><a href="{% url 'resources:list' %}">Xem tài nguyên và đặt lịch</a> · <a href="{% url 'bookings:mine' %}">Lượt đặt của tôi</a></p>
   <ul>
     <li>Xem lịch, đặt và hủy lượt đặt của bạn.</li>
     {% if user.is_approver %}<li>Duyệt hoặc từ chối lượt đặt của tài nguyên bạn phụ trách.</li>{% endif %}
     {% if user.is_system_admin %}<li>Quản lý tài nguyên, người dùng và xem nhật ký (trang <a href="{% url 'admin:index' %}">quản trị</a>).</li>{% endif %}
   </ul>
-  <p class="muted">Các chức năng đặt lịch sẽ được bổ sung theo kế hoạch tuần 2.</p>
+  <p class="muted">Duyệt, từ chối và hủy lượt đặt sẽ được bổ sung theo kế hoạch tuần 3.</p>
 </div>
 {% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Đặt {{ resource.name }} · Đặt lịch tài nguyên{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Đặt {{ resource.name }}</h1>
+  <p class="muted">
+    {% if resource.requires_approval %}Lượt đặt sẽ chờ người duyệt xác nhận.{% else %}Tài nguyên này tự duyệt: đặt xong là có chỗ.{% endif %}
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="resource" value="{{ resource.pk }}">
+    {% if form.non_field_errors %}
+      <div class="errors" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<p class="errors">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <p>
+      <button type="submit">Đặt lịch</button>
+      <a href="{% url 'resources:calendar' resource.pk %}">Quay lại lịch</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

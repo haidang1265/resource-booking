@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Lịch {{ resource.name }} · Đặt lịch tài nguyên{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block content %}
+<h1>{{ resource.name }}</h1>
+<p class="muted">
+  {{ resource.get_type_display }}{% if resource.capacity %} · {{ resource.capacity }} chỗ{% endif %}{% if resource.location %} · {{ resource.location }}{% endif %}
+  · {% if resource.requires_approval %}cần duyệt{% else %}tự duyệt{% endif %}
+</p>
+
+<div class="row-nav">
+  <a href="?week={{ prev_week|date:'Y-m-d' }}">&larr; Tuần trước</a>
+  <strong>{{ monday|date:"d/m/Y" }} – {{ sunday|date:"d/m/Y" }}</strong>
+  <span>
+    {% if not is_current_week %}<a href="?week={{ this_week|date:'Y-m-d' }}">Tuần này</a> · {% endif %}
+    <a href="?week={{ next_week|date:'Y-m-d' }}">Tuần sau &rarr;</a>
+  </span>
+</div>
+
+<p class="legend">
+  <span class="free" style="background:#fff">Trống (bấm để đặt)</span>
+  <span style="background:#fecaca">Đã đặt</span>
+  <span style="background:#bfdbfe">Của bạn</span>
+  <span style="background:#f3f4f6">Không mở cửa</span>
+</p>
+
+{% if grid.rows %}
+<table class="cal">
+  <thead>
+    <tr>
+      <th></th>
+      {% for day in grid.days %}<th>{{ day|date:"D" }}<br>{{ day|date:"d/m" }}</th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in grid.rows %}
+    <tr>
+      <td class="time">{{ row.label }}</td>
+      {% for cell in row.cells %}
+        {% if cell.state == "free" %}
+          <td class="free"><a href="{% url 'bookings:new' %}?resource={{ resource.pk }}&date={{ cell.start|date:'Y-m-d' }}&start={{ cell.start|date:'H:i' }}" title="Đặt từ {{ cell.start|date:'H:i' }}">Đặt</a></td>
+        {% elif cell.state == "booked" or cell.state == "mine" %}
+          <td class="{{ cell.state }}">{% if cell.show_label %}{% if cell.state == "mine" %}Của bạn · {% endif %}{{ cell.booking.get_status_display }}{% endif %}</td>
+        {% else %}
+          <td class="{{ cell.state }}"></td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="card">Tài nguyên này chưa được khai báo giờ mở cửa nên chưa đặt được. Hãy liên hệ quản trị viên.</p>
+{% endif %}
+{% endblock %}
