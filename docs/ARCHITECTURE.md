@@ -1,0 +1,186 @@
+# Thiết kế phần mềm
+
+Phiên bản 0.1, ngày 06/12/2026. Công việc 4 trong hướng dẫn: thiết kế chức năng, giao diện, dữ liệu và kiến trúc.
+
+## 1. Tổng quan kiến trúc
+
+Ứng dụng web nguyên khối (monolith) viết bằng Django, giao diện render ở máy chủ, một cơ sở dữ liệu PostgreSQL.
+
+```mermaid
+flowchart LR
+    U[Trình duyệt<br/>nhân viên, người duyệt, quản trị] -->|HTTP| D[Django<br/>views, forms, templates]
+    D --> S[Lớp nghiệp vụ<br/>bookings/services.py]
+    S --> M[(PostgreSQL)]
+    D -->|gửi email| E[Máy chủ email<br/>giả khi phát triển]
+```
+
+| Thành phần | Trách nhiệm |
+|---|---|
+| `config/` | Cấu hình dự án, đọc cấu hình từ biến môi trường |
+| `accounts/` | Mô hình người dùng tùy biến có vai trò, đăng nhập, đăng xuất |
+| `resources/` | Tài nguyên và giờ mở cửa |
+| `bookings/` | Lượt đặt, quy tắc nghiệp vụ, trạng thái, nhật ký, xuất `.ics` |
+| `bookings/services.py` | Nơi duy nhất chứa quy tắc nghiệp vụ (BR-xx): tạo, duyệt, từ chối, hủy |
+| `templates/`, `static/` | Giao diện |
+| Trang quản trị Django | Quản trị tài nguyên, giờ mở cửa, người dùng (ADR-05) |
+
+Nguyên tắc: view chỉ nhận yêu cầu và trả kết quả; quy tắc nghiệp vụ nằm ở `services.py` để kiểm thử độc lập với giao diện.
+
+## 2. Mô hình dữ liệu
+
+```mermaid
+erDiagram
+    USER ||--o{ BOOKING : "đặt"
+    USER ||--o{ AUDITLOG : "thực hiện"
+    RESOURCE ||--o{ OPENINGHOURS : "có"
+    RESOURCE ||--o{ BOOKING : "được đặt"
+    RESOURCE }o--o{ USER : "người duyệt"
+    BOOKINGSERIES ||--o{ BOOKING : "gồm"
+    BOOKING ||--o{ AUDITLOG : "ghi vết"
+
+    USER {
+        int id
+        string email
+        string full_name
+        string role "STAFF, APPROVER, ADMIN"
+    }
+    RESOURCE {
+        int id
+        string name
+        string type "ROOM, EQUIPMENT, VEHICLE"
+        int capacity
+        bool requires_approval
+        bool is_active
+    }
+    OPENINGHOURS {
+        int id
+        int resource_id
+        int weekday "0-6"
+        time open_time
+        time close_time
+    }
+    BOOKING {
+        int id
+        int resource_id
+        int user_id
+        datetime start_at "UTC"
+        datetime end_at "UTC"
+        string purpose
+        string status "PENDING, APPROVED, REJECTED, CANCELLED"
+        int decided_by_id
+        datetime decided_at
+        string decision_reason
+        int series_id
+    }
+    BOOKINGSERIES {
+        int id
+        string rule "WEEKLY"
+        date until
+    }
+    AUDITLOG {
+        int id
+        int actor_id
+        int booking_id
+        string action
+        string from_status
+        string to_status
+        datetime created_at
+    }
+```
+
+### Ràng buộc chống trùng lịch ở cơ sở dữ liệu
+
+Kiểm tra trùng ở tầng ứng dụng thôi chưa đủ: hai yêu cầu đồng thời có thể cùng thấy "chưa trùng" rồi cùng ghi. Vì vậy dùng ràng buộc loại trừ của PostgreSQL:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+ALTER TABLE bookings_booking
+  ADD CONSTRAINT booking_no_overlap
+  EXCLUDE USING gist (
+    resource_id WITH =,
+    tstzrange(start_at, end_at, '[)') WITH &&
+  )
+  WHERE (status IN ('PENDING', 'APPROVED'));
+```
+
+- Khoảng `[)` là nửa mở nên đặt liền kề hợp lệ (BR-01).
+- Điều kiện `WHERE` làm cho lượt đã hủy hoặc bị từ chối không chiếm chỗ (BR-03).
+- Trong Django khai báo bằng `ExclusionConstraint` của `django.contrib.postgres`, kèm migration bật tiện ích `btree_gist`. Cần kiểm tra quyền tạo tiện ích khi triển khai.
+- Tầng ứng dụng vẫn kiểm tra trước để trả thông báo dễ hiểu nêu khung giờ trùng, và bắt `IntegrityError` khi hai yêu cầu đua nhau.
+
+## 3. Máy trạng thái lượt đặt
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: tạo (tài nguyên cần duyệt)
+    [*] --> APPROVED: tạo (tài nguyên tự duyệt)
+    PENDING --> APPROVED: người duyệt duyệt
+    PENDING --> REJECTED: người duyệt từ chối (có lý do)
+    PENDING --> CANCELLED: người đặt hoặc quản trị hủy
+    APPROVED --> CANCELLED: người đặt hoặc quản trị hủy (trước giờ bắt đầu)
+```
+
+Mọi chuyển trạng thái đi qua `services.py` và ghi một dòng `AuditLog` trong cùng giao dịch.
+
+## 4. Giao diện và đường dẫn
+
+Giao diện render ở máy chủ. Các trang chính:
+
+| Đường dẫn | Phương thức | Vai trò | Chức năng |
+|---|---|---|---|
+| `/login/`, `/logout/` | GET, POST | Mọi người | Đăng nhập, đăng xuất |
+| `/resources/` | GET | Đã đăng nhập | Danh sách tài nguyên |
+| `/resources/<id>/calendar/?week=YYYY-MM-DD` | GET | Đã đăng nhập | Lịch tuần |
+| `/bookings/new/?resource=<id>` | GET, POST | Đã đăng nhập | Form đặt, tạo lượt đặt |
+| `/bookings/mine/` | GET | Đã đăng nhập | Lượt đặt của tôi |
+| `/bookings/<id>/cancel/` | POST | Người đặt, quản trị | Hủy |
+| `/bookings/<id>/approve/` | POST | Người duyệt phụ trách, quản trị | Duyệt |
+| `/bookings/<id>/reject/` | POST | Người duyệt phụ trách, quản trị | Từ chối kèm lý do |
+| `/bookings/pending/` | GET | Người duyệt, quản trị | Hàng chờ duyệt |
+| `/audit/` | GET | Quản trị | Nhật ký thao tác |
+| `/me/calendar.ics` | GET | Đã đăng nhập | Xuất lịch (nếu làm) |
+| `/admin/` | GET, POST | Quản trị | Quản lý tài nguyên, giờ mở cửa, người dùng |
+
+Mọi đường dẫn thay đổi dữ liệu dùng POST và có bảo vệ CSRF của Django. Quyền kiểm ở máy chủ, không chỉ ẩn nút (NFR-02, TC-08, TC-09).
+
+Giao diện lịch tuần: lưới 7 cột theo ngày, các khối giờ theo bước 15 phút; khối `chờ duyệt` và `đã duyệt` hiển thị khác nhau; chọn khung trống dẫn tới form đặt đã điền sẵn giờ.
+
+## 5. Cấu hình và triển khai
+
+- Cấu hình đọc từ biến môi trường: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, thông tin PostgreSQL, cấu hình email. Mẫu ở `.env.example`; `.env` không vào repo.
+- Phát triển: máy cá nhân, PostgreSQL cài trực tiếp, email ra console hoặc tệp.
+- Bàn giao: hướng dẫn chạy cục bộ trong `README.md` là phương án chính. Triển khai lên máy chủ miễn phí là phương án bổ sung, kiểm tra điều kiện ở tuần 3 (R-10).
+- Dữ liệu mẫu giả tạo bằng lệnh quản trị `seed`.
+
+## 6. Cấu trúc thư mục dự kiến
+
+```
+config/            cấu hình Django
+accounts/          người dùng, vai trò, đăng nhập
+resources/         tài nguyên, giờ mở cửa
+bookings/          lượt đặt, services.py, nhật ký, .ics
+templates/  static/
+docs/
+manage.py  requirements.txt  .env.example
+```
+
+## 7. Quyết định thiết kế (ADR)
+
+| Mã | Quyết định | Lý do | Đánh đổi |
+|---|---|---|---|
+| ADR-01 | Python, Django, PostgreSQL; không Docker Desktop | Máy RAM 4GB; Django có sẵn xác thực, ORM, trang quản trị; tránh JVM và Docker nặng | Cần cài PostgreSQL trực tiếp trên máy |
+| ADR-02 | Lưu thời gian UTC, hiển thị giờ Việt Nam | Tránh lỗi múi giờ; chuẩn của Django khi bật `USE_TZ` | Phải chuyển đổi cẩn thận ở form và hiển thị |
+| ADR-03 | Chống trùng bằng ràng buộc loại trừ PostgreSQL, ngoài kiểm tra ở ứng dụng | Đảm bảo đúng khi đặt đồng thời; ràng buộc nằm ở nơi dữ liệu thật sự được ghi | Gắn chặt với PostgreSQL; cần tiện ích `btree_gist` |
+| ADR-04 | Giao diện render ở máy chủ, JavaScript tối thiểu | Không cần bước build, nhẹ cho máy yếu, ít thành phần để giải thích | Giao diện ít động hơn ứng dụng một trang |
+| ADR-05 | Dùng trang quản trị Django cho quản trị tài nguyên và người dùng | Tiết kiệm thời gian cho việc không phải trọng tâm | Giao diện quản trị mang kiểu mặc định |
+| ADR-06 | Mô hình người dùng tùy biến ngay từ đầu, có trường vai trò | Đổi mô hình người dùng về sau rất tốn công | Thêm một lớp cấu hình ban đầu |
+| ADR-07 | Tạo sẵn từng lượt cho đặt lặp thay vì chỉ lưu quy tắc | Dùng lại cùng ràng buộc chống trùng cho mọi lượt | Tạo nhiều bản ghi |
+| ADR-08 | Lượt `chờ duyệt` đã chiếm chỗ | Tránh hai người cùng xin một khung giờ | Có thể giữ chỗ lâu nếu người duyệt chậm; có thể thêm hạn duyệt sau |
+| ADR-09 | Quy tắc nghiệp vụ đặt ở `services.py`, view mỏng | Kiểm thử độc lập, dễ giải thích | Thêm một lớp |
+
+## 8. Nhật ký thay đổi
+
+| Ngày | Thay đổi |
+|---|---|
+| 06/12/2026 | Tạo tài liệu bản 0.1 |
