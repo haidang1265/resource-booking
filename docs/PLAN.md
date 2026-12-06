@@ -1,0 +1,119 @@
+# Kế hoạch và theo dõi
+
+Dự án: Hệ thống đặt lịch tài nguyên chung. Công việc 5 (lập kế hoạch, quản lý dự án) và 6 (quản lý hồ sơ).
+
+Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc ngày dưới đây là **dự kiến**, tính 4 tuần từ ngày bắt đầu; sẽ điều chỉnh khi có lịch thi chính thức và ghi vào mục 7.
+
+## 1. Cách tự tổ chức công việc
+
+- Dự án cá nhân, không có phân vai nhóm.
+- Làm theo vòng ngắn: mỗi tuần có mục tiêu, đầu ra và mốc tự kiểm tra. Cuối tuần gắn tag Git và ghi nhật ký tuần (mục 6).
+- Backlog nằm trong bảng mục 2. Trạng thái cập nhật cùng commit liên quan.
+- Phản hồi: nhờ 2–3 người dùng thử vào tuần 3, ghi lại nguyên văn nhận xét và quyết định xử lý. Chưa có phản hồi nào tính đến ngày 06/12/2026.
+- Quỹ thời gian giả định: khoảng 15–20 giờ mỗi tuần. Cần xác nhận và sửa theo thực tế.
+- Việc có hỗ trợ của Claude được đánh dấu bằng dòng `Co-Authored-By` trong commit và liệt kê ở `README.md`.
+
+## 2. WBS và backlog
+
+Ước lượng bằng giờ. "CV" là số thứ tự công việc (1 đến 10) trong hướng dẫn báo cáo. Trạng thái: Xong, Đang làm, Chưa.
+
+### Tuần 1: khởi động và thiết kế (khoảng 16 giờ)
+
+| ID | Công việc | CV | Giờ | Phụ thuộc | Trạng thái (06/12/2026) |
+|---|---|---|---|---|---|
+| W1-01 | Brainstorm, chọn đề tài, ghi `IDEAS.md` | 1 | 2 | | Xong |
+| W1-02 | User story, yêu cầu, quy tắc nghiệp vụ, ca kiểm thử (`PROJECT.md`) | 2, 3 | 3 | W1-01 | Xong (bản 0.1) |
+| W1-03 | Kế hoạch, rủi ro, quy ước Git (`PLAN.md`, `RISKS.md`) | 5, 6 | 2 | W1-02 | Xong (bản 0.1) |
+| W1-04 | Thiết kế kiến trúc, dữ liệu, giao diện, API (`ARCHITECTURE.md`) | 4 | 3 | W1-02 | Xong (bản 0.1) |
+| W1-05 | Khởi tạo repo và khung Django | 6, 7 | 2 | W1-04 | Đang làm |
+| W1-06 | Cài môi trường trên máy cá nhân (Python, PostgreSQL, VS Code), chạy được khung | 7 | 2 | W1-05 | Chưa |
+| W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Chưa |
+| W1-08 | Đẩy repo lên GitHub, xác nhận người chấm truy cập được | 6 | 0,5 | | Chưa (chờ liên kết GitHub) |
+
+### Tuần 2: luồng cốt lõi chạy trọn (khoảng 18 giờ)
+
+| ID | Công việc | CV | Giờ | Phụ thuộc |
+|---|---|---|---|---|
+| W2-01 | Model tài nguyên, giờ mở cửa, lượt đặt; migration; ràng buộc loại trừ | 7 | 4 | W1-07 |
+| W2-02 | Quản lý tài nguyên qua trang quản trị | 7 | 2 | W2-01 |
+| W2-03 | Trang lịch tuần theo tài nguyên | 7 | 4 | W2-01 |
+| W2-04 | Tạo lượt đặt, kiểm tra BR-01 đến BR-07, thông báo lỗi dễ hiểu | 7 | 4 | W2-01 |
+| W2-05 | Test TC-01 đến TC-07 và test đồng thời TC-04 | 8 | 4 | W2-04 |
+
+### Tuần 3: hoàn thiện nghiệp vụ và kiểm thử (khoảng 20 giờ)
+
+| ID | Công việc | CV | Giờ | Phụ thuộc |
+|---|---|---|---|---|
+| W3-01 | Duyệt, từ chối, hủy; máy trạng thái BR-09 | 7 | 4 | W2-04 |
+| W3-02 | Kiểm thử quyền TC-08, TC-09, TC-13, TC-14 | 8 | 3 | W3-01 |
+| W3-03 | Nhật ký thao tác, trang xem nhật ký cho quản trị | 7 | 2 | W3-01 |
+| W3-04 | Email thông báo duyệt hoặc từ chối | 7 | 3 | W3-01 |
+| W3-05 | Đặt lặp hàng tuần (nếu đúng tiến độ) | 7 | 4 | W3-01 |
+| W3-06 | Xuất `.ics` (nếu đúng tiến độ) | 7 | 2 | W3-01 |
+| W3-07 | Cho 2–3 người dùng thử, ghi phản hồi; sửa lỗi | 8 | 2 | W3-01 |
+
+### Tuần 4: nghiệm thu, bàn giao, báo cáo (khoảng 18 giờ)
+
+| ID | Công việc | CV | Giờ | Phụ thuộc |
+|---|---|---|---|---|
+| W4-01 | Nghiệm thu theo `PROJECT.md` mục 10, ghi `TEST-REPORT.md` | 9 | 3 | W3-xx |
+| W4-02 | Đóng gói, tag bản phát hành, `RELEASE.md`, hoàn thiện README | 9 | 2 | W4-01 |
+| W4-03 | Triển khai hoặc chuẩn bị hướng dẫn chạy; kịch bản và bản dự phòng demo | 9 | 3 | W4-02 |
+| W4-04 | Viết báo cáo 20–30 trang | 10 | 6 | W4-01 |
+| W4-05 | Làm slide, diễn tập demo và hỏi đáp | 10 | 3 | W4-04 |
+| W4-06 | Đệm cho lỗi và việc trượt từ các tuần trước | | 1 | |
+
+Tổng ước lượng: khoảng 72 giờ. **Đóng băng tính năng** vào giữa tuần 4 (dự kiến 29/12/2026); sau mốc này chỉ sửa lỗi và hoàn thiện hồ sơ.
+
+Nếu trượt tiến độ, cắt theo thứ tự: báo cáo sử dụng (US-12), xuất `.ics` (US-11), đặt lặp (US-10), email (US-09). Không cắt các mục ưu tiên M.
+
+## 3. Lịch 4 tuần
+
+| Tuần | Mục tiêu tự đặt | Đầu ra dự kiến | Thời lượng, phụ thuộc | Kết quả thực tế và điều chỉnh |
+|---|---|---|---|---|
+| 1 (06–12/12) | Chốt đề tài, yêu cầu, thiết kế, kế hoạch; khung Django chạy; đăng nhập và vai trò | `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE`; repo có khung chạy | 16 giờ; cần cài môi trường | Đang thực hiện. Hồ sơ bản 0.1 đã xong ngày 06/12 |
+| 2 (13–19/12) | Luồng đặt lịch cốt lõi chạy trọn, chống trùng | Mô hình dữ liệu, trang lịch, đặt chỗ, test TC-01..07 | 18 giờ; phụ thuộc W1-07 | Chưa đến hạn |
+| 3 (20–26/12) | Duyệt, hủy, phân quyền, nhật ký, email; thêm đặt lặp và `.ics` nếu kịp | Test TC-08..14, phản hồi người dùng thử | 20 giờ; phụ thuộc W2 | Chưa đến hạn |
+| 4 (27/12–02/01) | Nghiệm thu, bàn giao, báo cáo, diễn tập | Tag bản phát hành, `TEST-REPORT`, `RELEASE`, báo cáo, slide, demo | 18 giờ; phụ thuộc W3 | Chưa đến hạn |
+| Ngày thi (chưa công bố) | Nộp, thuyết trình, demo | Repo và tag chốt, hồ sơ, báo cáo, slide, link demo hoặc hướng dẫn chạy | Theo lịch thi | Chưa có thông báo |
+
+Mốc tự kiểm tra:
+
+- Cuối tuần 1: chạy được khung, đăng nhập đúng ba vai trò.
+- Cuối tuần 2: demo được luồng đặt, trùng và từ chối. Nếu chưa đạt, cắt các mục S và C ngay.
+- Cuối tuần 3: mọi ca TC ưu tiên M đạt.
+- Giữa tuần 4: đóng băng tính năng.
+
+## 4. Quy ước Git
+
+- Nhánh `main` luôn chạy được. Việc mới làm trên nhánh `feat/<tên>`, `fix/<tên>`, `docs/<tên>` rồi gộp vào `main`.
+- Thông điệp commit: `<loại>: <việc đã làm>`, loại gồm `feat`, `fix`, `test`, `docs`, `chore`, `refactor`. Nêu việc cụ thể, không ghi chung chung như "update".
+- Mỗi commit là một thay đổi có ý nghĩa. Không đặt số commit tối thiểu và không tạo commit vụn.
+- Tag cuối mỗi tuần: `v0.1-tuan1`, `v0.2-tuan2`, `v0.3-tuan3`; bản chốt thuyết trình: `v1.0`.
+- Không sửa lịch sử đã đẩy, không đổi ngày commit, không dựng commit hồi tố.
+- Không đưa mật khẩu, khóa, dữ liệu thật vào repo. Cấu hình nhạy cảm đặt trong `.env` (đã chặn bởi `.gitignore`); `.env.example` chỉ chứa giá trị mẫu.
+
+## 5. Cấu trúc hồ sơ
+
+| Tệp | Nội dung |
+|---|---|
+| `README.md` | Tổng quan, cách cài và chạy, phần tự làm, công cụ đã dùng |
+| `docs/IDEAS.md` | Ý tưởng và lý do chọn đề tài |
+| `docs/PROJECT.md` | Mục tiêu, phạm vi, user story, yêu cầu, quy tắc, ca kiểm thử |
+| `docs/PLAN.md` | Tệp này: kế hoạch, theo dõi, quy ước, thay đổi |
+| `docs/RISKS.md` | Sổ rủi ro |
+| `docs/ARCHITECTURE.md` | Kiến trúc, dữ liệu, giao diện, quyết định thiết kế |
+| `docs/TEST-REPORT.md` | Ca kiểm thử và kết quả (tạo khi có kết quả thật) |
+| `docs/RELEASE.md` | Phiên bản chốt, cách chạy, đạt hoặc chưa đạt, lỗi còn lại (tạo ở tuần 4) |
+
+## 6. Nhật ký theo dõi tiến độ
+
+| Ngày | Đã làm | Vấn đề, quyết định |
+|---|---|---|
+| 06/12/2026 | Chọn đề tài; viết `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE` bản 0.1; khởi tạo repo cục bộ | GitHub chưa được liên kết nên repo mới ở dạng cục bộ (rủi ro R-07). Chốt stack Python, Django, PostgreSQL vì máy RAM 4GB (ADR-01) |
+
+## 7. Sổ quản lý thay đổi
+
+| Ngày | Thay đổi | Lý do | Ảnh hưởng |
+|---|---|---|---|
+| 06/12/2026 | Bản kế hoạch đầu tiên | | |
