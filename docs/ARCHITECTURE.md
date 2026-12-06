@@ -144,7 +144,7 @@ Giao diện render ở máy chủ. Các trang chính:
 
 Mọi đường dẫn thay đổi dữ liệu dùng POST và có bảo vệ CSRF của Django. Quyền kiểm ở máy chủ, không chỉ ẩn nút (NFR-02, TC-08, TC-09).
 
-Giao diện lịch tuần: lưới 7 cột theo ngày, các khối giờ theo bước 15 phút; khối `chờ duyệt` và `đã duyệt` hiển thị khác nhau; chọn khung trống dẫn tới form đặt đã điền sẵn giờ.
+Giao diện lịch tuần: lưới 7 cột theo ngày, mỗi hàng là khung 30 phút (hiển thị; thời lượng đặt vẫn theo bước 15 phút ở form); khối `chờ duyệt` và `đã duyệt` hiển thị khác nhau; chọn khung trống dẫn tới form đặt đã điền sẵn giờ.
 
 ## 5. Cấu hình và triển khai
 
@@ -186,3 +186,4 @@ manage.py  requirements.txt  .env.example
 | 06/12/2026 | Tạo tài liệu bản 0.1 |
 | 07/12/2026 | Ghi nhận khác biệt giữa thiết kế và mã: đăng nhập bằng `username` của Django; `Resource.name` là duy nhất; `OpeningHours` mỗi thứ một khoảng giờ; `BookingSeries` hoãn đến khi làm đặt lặp. Ràng buộc loại trừ `booking_no_overlap` đã cài trong migration (có bật `btree_gist`) và được kiểm chứng bằng test đồng thời, xem `TEST-REPORT.md` |
 | 07/12/2026 | Thêm tầng nghiệp vụ `bookings/services.py` (`create_booking`). Thứ tự kiểm tra: dạng khung giờ (bước, thời lượng, quá khứ, đặt trước, giờ mở cửa) rồi trùng lịch rồi hạn mức. Khóa dòng người dùng khi kiểm hạn mức để hai lượt đặt đồng thời của một người không cùng vượt. Nếu hai yêu cầu đua nhau qua bước kiểm tra trước, `IntegrityError` từ ràng buộc cơ sở dữ liệu được dịch thành cùng loại lỗi trùng lịch. Tham số đặt lịch (`BOOKING_*`) nằm trong `settings.py`. Trang quản trị lượt đặt chỉ cho xem. Chưa ghi `AuditLog` khi tạo lượt đặt; sẽ làm cùng W3-03 |
+| 07/12/2026 | Thêm giao diện đặt lịch. Lưới lịch tuần dựng bởi hàm thuần `bookings/calendar.py` (`build_week`) để kiểm thử không cần giao diện; ô lịch có 5 trạng thái closed, past, free, booked, mine. Lịch chỉ hiện trạng thái (chờ duyệt, đã duyệt) của lượt người khác, không hiện tên người đặt. Đường dẫn lịch nằm dưới `/resources/<id>/calendar/` nhưng view đặt ở app `bookings`. Form (`bookings/forms.py`) chỉ kiểm dạng dữ liệu; người đặt luôn lấy từ phiên đăng nhập; mọi quy tắc vẫn ở `services.py` (ADR-09) |

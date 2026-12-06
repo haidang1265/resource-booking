@@ -2,7 +2,7 @@
 
 Dự án cá nhân cuối kỳ — CSE3045 Học theo dự án Khoa học và Kỹ thuật, Trường Đại học Việt Nhật.
 
-> **Trạng thái:** đang phát triển. Bắt đầu ngày 06/12/2026. Đã có: đăng nhập, ba vai trò, dữ liệu mẫu, quản lý tài nguyên qua trang quản trị, quy tắc đặt lịch và chống trùng lịch (tầng nghiệp vụ và cơ sở dữ liệu). Chưa có: giao diện lịch và đặt chỗ cho người dùng, duyệt/hủy, email.
+> **Trạng thái:** đang phát triển. Bắt đầu ngày 06/12/2026. Đã có: đăng nhập, ba vai trò, dữ liệu mẫu, quản lý tài nguyên qua trang quản trị, quy tắc đặt lịch và chống trùng lịch, giao diện danh sách tài nguyên, lịch tuần, đặt chỗ và "lượt đặt của tôi". Chưa có: duyệt, từ chối, hủy, nhật ký thao tác, email.
 > Mục "Chức năng" dưới đây là **mục tiêu**, chưa phải kết quả đã kiểm chứng. Kết quả thực tế ghi ở `docs/PLAN.md` và `docs/TEST-REPORT.md`.
 
 ## Bài toán

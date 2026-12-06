@@ -36,9 +36,9 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 |---|---|---|---|---|
 | W2-01 | Model tài nguyên, giờ mở cửa, lượt đặt; migration; ràng buộc loại trừ (xong sớm ngày 07/12/2026) | 7 | 4 | W1-07 |
 | W2-02 | Quản lý tài nguyên qua trang quản trị (xong 07/12/2026) | 7 | 2 | W2-01 |
-| W2-03 | Trang lịch tuần theo tài nguyên | 7 | 4 | W2-01 |
-| W2-04 | Tạo lượt đặt, kiểm tra BR-01 đến BR-07, thông báo lỗi dễ hiểu (tầng nghiệp vụ xong 07/12/2026; còn nối vào giao diện) | 7 | 4 | W2-01 |
-| W2-05 | Test TC-01 đến TC-07 và test đồng thời TC-04 (đã có ở tầng nghiệp vụ ngày 07/12/2026; còn kiểm qua giao diện) | 8 | 4 | W2-04 |
+| W2-03 | Trang lịch tuần theo tài nguyên (xong 07/12/2026, có test; chưa xem trên trình duyệt thật) | 7 | 4 | W2-01 |
+| W2-04 | Tạo lượt đặt, kiểm tra BR-01 đến BR-07, thông báo lỗi dễ hiểu (tầng nghiệp vụ và form đặt xong 07/12/2026) | 7 | 4 | W2-01 |
+| W2-05 | Test TC-01 đến TC-07 và test đồng thời TC-04 (đã có ở tầng nghiệp vụ; TC-01, 02, 05, 07 đã kiểm qua view ngày 07/12/2026; còn kiểm tay trên trình duyệt) | 8 | 4 | W2-04 |
 
 ### Tuần 3: hoàn thiện nghiệp vụ và kiểm thử (khoảng 20 giờ)
 
@@ -113,6 +113,7 @@ Mốc tự kiểm tra:
 | 06/12/2026 | Chọn đề tài; viết `IDEAS`, `PROJECT`, `PLAN`, `RISKS`, `ARCHITECTURE` bản 0.1; khởi tạo repo cục bộ; dựng khung Django và mô hình người dùng có vai trò | GitHub chưa được liên kết nên repo mới ở dạng cục bộ (rủi ro R-07). Chốt stack Python, Django, PostgreSQL vì máy RAM 4GB (ADR-01). Chưa có PostgreSQL trong môi trường dựng khung nên migration chưa chạy thử trên cơ sở dữ liệu thật |
 | 07/12/2026 | Chủ dự án tự đẩy repo lên GitHub bằng file bundle. Làm đăng nhập, ba vai trò, seed; làm sớm mô hình tài nguyên, lượt đặt và ràng buộc chống trùng; dựng PostgreSQL 16 thử nghiệm để chạy 36 test; viết `TEST-REPORT.md` | Lần đẩy đầu bị từ chối vì repo đích đã có dự án khác; chuyển sang repo mới (rủi ro R-07 đã xử lý). Kiểm tra ngược: gỡ ràng buộc thì 8 luồng đặt cùng lúc đều thành công, chứng tỏ test đồng thời bắt được lỗi. Mới kiểm trên Linux, chưa trên máy Windows của chủ dự án (R-13) |
 | 07/12/2026 (lần 2) | Chủ dự án gộp bản cập nhật vào repo thành công (15 commit). Làm quản lý tài nguyên qua trang quản trị, lệnh `seed_resources`, tầng nghiệp vụ `bookings/services.py` với các quy tắc BR-01 đến BR-07, BR-11; 68 test đạt | Kiểm tra ngược 5 đột biến: 4 bị test bắt ngay, 1 lọt (bỏ kiểm tra trước trùng lịch) vì lỗi vẫn được dịch từ ràng buộc cơ sở dữ liệu; đã thêm test thứ tự báo lỗi nên đột biến này bị bắt. Chưa có giao diện lịch và đặt chỗ |
+| 07/12/2026 (lần 3) | Làm giao diện: danh sách tài nguyên, lịch tuần (`bookings/calendar.py`), form đặt chỗ, trang lượt đặt của tôi; 112 test đạt | Test đầu tiên của lịch bị sai vì chú thích màu cũng chứa chữ "Của bạn" nên khẳng định "không có" thất bại và khẳng định "có" đúng một cách vô nghĩa; đã sửa để kiểm nhãn trong ô. Kiểm tra ngược 11 đột biến ở lịch và view: bắt được cả 11. Chưa xem giao diện trên trình duyệt thật, chưa có duyệt, từ chối, hủy |
 
 ## 7. Sổ quản lý thay đổi
 

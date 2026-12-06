@@ -8,26 +8,27 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 |---|---|---|---|---|
 | 1 | 07/12/2026 | 36 | Đạt | Đăng nhập, phân quyền, dữ liệu mẫu người dùng, mô hình tài nguyên, ràng buộc chống trùng ở cơ sở dữ liệu |
 | 2 | 07/12/2026 | 68 | Đạt | Thêm tầng nghiệp vụ đặt lịch, quản trị tài nguyên, dữ liệu mẫu tài nguyên |
+| 3 | 07/12/2026 | 112 | Đạt | Thêm lưới lịch tuần (13 test) và các view: danh sách tài nguyên, lịch, form đặt, lượt đặt của tôi (31 test) |
 
-Môi trường lần 2: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
+Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 2: `accounts` 15, `resources` 13, `bookings` 40.
+Phân bổ lần 3: `accounts` 15, `resources` 13, `bookings` 84 (nghiệp vụ và CSDL 40, lịch 13, view 31). Lần 3 chạy khoảng 13 giây.
 
 **Chưa kiểm:** máy Windows của chủ dự án (xem R-13 trong `RISKS.md`).
 
 ## 2. Đối chiếu với ca kiểm thử trong `PROJECT.md`
 
-"Nghiệp vụ" là test gọi `bookings/services.py` (kèm cơ sở dữ liệu thật). "CSDL" là test thẳng vào ràng buộc của cơ sở dữ liệu. Chưa có ca nào được kiểm qua giao diện web, vì trang lịch và form đặt chưa được viết.
+"Nghiệp vụ" là test gọi `bookings/services.py` (kèm cơ sở dữ liệu thật). "CSDL" là test thẳng vào ràng buộc của cơ sở dữ liệu. "View" là test gửi yêu cầu qua client kiểm thử của Django, kiểm HTML trả về. Chưa có ca nào được kiểm tay trên trình duyệt thật.
 
 | Ca | Kết quả | Mức kiểm | Ghi chú |
 |---|---|---|---|
-| TC-01 Đặt khung trống hợp lệ | Đạt | Nghiệp vụ | Lượt vào `chờ duyệt`; tài nguyên không cần duyệt thì vào thẳng `đã duyệt` (BR-11) |
-| TC-02 Đặt chồng một phần | Đạt | Nghiệp vụ, CSDL | Thông báo nêu rõ khung giờ bị trùng, ví dụ "09:00–10:00 ngày 14/12/2026". Chồng một phần, trùng hẳn, nằm trong, bao trùm đều bị từ chối |
+| TC-01 Đặt khung trống hợp lệ | Đạt | Nghiệp vụ, view | Lượt vào `chờ duyệt`; tài nguyên không cần duyệt thì vào thẳng `đã duyệt` (BR-11) |
+| TC-02 Đặt chồng một phần | Đạt | Nghiệp vụ, CSDL, view | Thông báo nêu rõ khung giờ bị trùng, ví dụ "09:00–10:00 ngày 14/12/2026". Chồng một phần, trùng hẳn, nằm trong, bao trùm đều bị từ chối |
 | TC-03 Đặt liền kề | Đạt | Nghiệp vụ, CSDL | Liền kề trước và sau đều được chấp nhận |
 | TC-04 Đặt đồng thời | Đạt | Nghiệp vụ, CSDL | 8 luồng, mỗi luồng một kết nối riêng: đúng 1 thành công, 7 nhận lỗi trùng lịch, ở cả tầng CSDL lẫn tầng nghiệp vụ |
-| TC-05 Ngoài giờ mở cửa | Đạt | Nghiệp vụ | Trước giờ mở, sau giờ đóng, ngày nghỉ (thứ Bảy), vắt qua nửa đêm đều bị từ chối; kết thúc đúng giờ đóng thì được |
+| TC-05 Ngoài giờ mở cửa | Đạt | Nghiệp vụ, view | Trước giờ mở, sau giờ đóng, ngày nghỉ (thứ Bảy), vắt qua nửa đêm đều bị từ chối; kết thúc đúng giờ đóng thì được |
 | TC-06 Quá khứ hoặc quá 30 ngày | Đạt | Nghiệp vụ | Bắt đầu đúng lúc hiện tại và đúng 30 ngày sau vẫn được; quá 30 ngày bị từ chối |
-| TC-07 Quá thời lượng hoặc hạn mức | Đạt | Nghiệp vụ | Dưới 30 phút, trên 4 giờ, giờ không tròn 15 phút đều bị từ chối. Lượt thứ 6 bị từ chối; lượt đã hủy hoặc đã kết thúc không tính; hạn mức tính riêng từng người |
+| TC-07 Quá thời lượng hoặc hạn mức | Đạt | Nghiệp vụ, view (phần thời lượng) | Dưới 30 phút, trên 4 giờ, giờ không tròn 15 phút đều bị từ chối. Lượt thứ 6 bị từ chối; lượt đã hủy hoặc đã kết thúc không tính; hạn mức tính riêng từng người |
 | TC-08 Nhân viên gọi đường dẫn duyệt | Một phần | Decorator | `approver_required` trả 403 cho nhân viên; chưa có đường dẫn duyệt thật để thử |
 | TC-09 Hủy lượt của người khác | Chưa kiểm tra | | Chưa có đường dẫn hủy |
 | TC-10 Hủy rồi đặt lại | Đạt | Nghiệp vụ, CSDL | Lượt đã hủy hoặc bị từ chối không chiếm chỗ; không thể "sống lại" lượt vào khung đã bị đặt |
@@ -81,17 +82,39 @@ Mỗi lần phá cố ý một quy tắc trong `services.py` rồi chạy `booki
 
 Đột biến cuối lọt vì khi bỏ bước kiểm tra trước, lỗi từ ràng buộc cơ sở dữ liệu vẫn được dịch thành đúng thông báo trùng lịch, nên các test cũ không phân biệt được. Điểm khác biệt thật nằm ở thứ tự báo lỗi: người đã đạt hạn mức mà đặt trùng giờ thì phải được báo "trùng lịch". Đã thêm test `test_overlap_is_reported_before_quota`, chạy lại thì đột biến này bị bắt.
 
+### 4.3. Giao diện (lần 3)
+
+Sửa cố ý trên bản sao ngoài repo, chạy `bookings.test_views` và `bookings.test_calendar`. Kết quả: 11 trên 11 đột biến bị test bắt.
+
+| Đột biến | Kết quả |
+|---|---|
+| Lịch chặn cả lượt đã hủy | Bắt được |
+| Không đánh dấu ô đã qua | Bắt được |
+| Mọi lượt đều hiện là của người xem | Bắt được |
+| Ngày/giờ ngoài mở cửa không bị đóng | Bắt được |
+| Lịch không lọc theo tài nguyên | Bắt được |
+| Lấy người đặt từ dữ liệu form thay vì phiên đăng nhập | Bắt được |
+| Trang lượt đặt hiện của mọi người | Bắt được |
+| Lịch mở được cho tài nguyên đã đóng | Bắt được |
+| Form bỏ qua lỗi nghiệp vụ | Bắt được |
+| Tuần không hợp lệ không về tuần hiện tại | Bắt được |
+| Thông báo thành công luôn nói "đã duyệt" | Bắt được |
+
+Giới hạn của phép kiểm: "bắt được" nghĩa là bộ test chạy thất bại; mình không phân loại thêm là thất bại do khẳng định hay do lỗi cú pháp.
+
+Một lỗi trong chính bộ test được phát hiện ở lần chạy đầu: chú thích màu của lịch luôn chứa chữ "Của bạn", nên khẳng định "không thấy Của bạn" thất bại, còn khẳng định "có Của bạn" đúng một cách vô nghĩa. Đã sửa để kiểm nhãn "Của bạn · Chờ duyệt" nằm trong ô.
+
 ## 5. Lỗi và sửa
 
 Chưa ghi nhận lỗi nào trong mã từ các test đã chạy. Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngược (mục 4.2) và đã bổ sung test. Mục này sẽ được cập nhật khi có lỗi thật, kèm commit sửa.
 
 ## 6. Hạn chế hiện tại
 
-- Chưa có ca nào được kiểm qua giao diện web.
+- Giao diện mới được kiểm bằng client kiểm thử của Django, chưa kiểm tay trên trình duyệt thật (bố cục, ô ngày giờ, màu lịch).
 - Test đồng thời chạy ở tầng ORM và tầng nghiệp vụ, chưa qua yêu cầu HTTP.
 - Giao dịch khóa dòng người dùng để giữ hạn mức đúng khi đặt đồng thời chưa có test đồng thời riêng.
 - Chưa đo hiệu năng (NFR-03).
-- Chưa kiểm thử thông báo lỗi trên giao diện (NFR-04).
+- Thông báo lỗi đã được kiểm là hiển thị đúng nội dung (NFR-04), nhưng chưa có người dùng thật đọc thử.
 - Chưa kiểm trên máy Windows RAM 4GB của chủ dự án (NFR-05).
 
 ## 7. Nhật ký thay đổi
@@ -100,3 +123,4 @@ Chưa ghi nhận lỗi nào trong mã từ các test đã chạy. Một lỗ h�
 |---|---|
 | 07/12/2026 | Tạo báo cáo với kết quả 36 test và kiểm tra ngược cơ sở dữ liệu |
 | 07/12/2026 | Cập nhật lần chạy 2 (68 test), đối chiếu lại TC-01 đến TC-07, thêm kiểm tra ngược tầng nghiệp vụ |
+| 07/12/2026 | Cập nhật lần chạy 3 (112 test), thêm mức kiểm "view" cho TC-01, 02, 05, 07; thêm kiểm tra ngược giao diện (mục 4.3) |
