@@ -121,7 +121,7 @@ stateDiagram-v2
     APPROVED --> CANCELLED: người đặt hoặc quản trị hủy (trước giờ bắt đầu)
 ```
 
-Mọi chuyển trạng thái đi qua `services.py` (bảng `ALLOWED_TRANSITIONS` là nguồn duy nhất của BR-09) và sẽ ghi một dòng `AuditLog` trong cùng giao dịch. **Hiện trạng:** `AuditLog` chưa được cài (W3-03); chuyển trạng thái mới lưu người và thời điểm quyết định trên chính lượt đặt.
+Mọi chuyển trạng thái đi qua `services.py` (bảng `ALLOWED_TRANSITIONS` là nguồn duy nhất của BR-09) và ghi một dòng `AuditLog` (từ trạng thái nào, sang trạng thái nào, ai, lúc nào, lý do) trong cùng giao dịch, nên đổi trạng thái và nhật ký cùng có hiệu lực hoặc cùng bị hủy (BR-14). `AuditLog` chỉ thêm: `save()` trên dòng đã có sẽ báo lỗi, trang quản trị Django chỉ xem. Nhật ký bắt đầu từ lúc có bảng này; các lượt đặt tạo trước đó không có dòng nhật ký.
 
 ## 4. Giao diện và đường dẫn
 
@@ -138,7 +138,7 @@ Giao diện render ở máy chủ. Các trang chính:
 | `/bookings/<id>/approve/` | POST | Người duyệt phụ trách, quản trị | Duyệt |
 | `/bookings/<id>/reject/` | POST | Người duyệt phụ trách, quản trị | Từ chối kèm lý do |
 | `/bookings/pending/` | GET | Người duyệt, quản trị | Hàng chờ duyệt |
-| `/audit/` | GET | Quản trị | Nhật ký thao tác |
+| `/bookings/audit/?status=&page=` | GET | Quản trị | Nhật ký thao tác, lọc theo kết quả, 25 dòng mỗi trang |
 | `/me/calendar.ics` | GET | Đã đăng nhập | Xuất lịch (nếu làm) |
 | `/admin/` | GET, POST | Quản trị | Quản lý tài nguyên, giờ mở cửa, người dùng |
 
@@ -191,3 +191,4 @@ manage.py  requirements.txt  .env.example
 | 07/12/2026 | Thêm giao diện đặt lịch. Lưới lịch tuần dựng bởi hàm thuần `bookings/calendar.py` (`build_week`) để kiểm thử không cần giao diện; ô lịch có 5 trạng thái closed, past, free, booked, mine. Lịch chỉ hiện trạng thái (chờ duyệt, đã duyệt) của lượt người khác, không hiện tên người đặt. Đường dẫn lịch nằm dưới `/resources/<id>/calendar/` nhưng view đặt ở app `bookings`. Form (`bookings/forms.py`) chỉ kiểm dạng dữ liệu; người đặt luôn lấy từ phiên đăng nhập; mọi quy tắc vẫn ở `services.py` (ADR-09) |
 | 07/12/2026 | Thêm duyệt, từ chối, hủy trong `services.py`. Mỗi thao tác khóa dòng lượt đặt (`select_for_update`) trong giao dịch nên hai người xử lý cùng lúc phải xếp hàng, người sau nhận lỗi chuyển trạng thái không hợp lệ. Quyền kiểm hai lớp: decorator ở view cho đường dẫn của người duyệt, và `can_decide`/`can_cancel` ở nghiệp vụ (chặn cả khi gọi từ nơi khác). Lỗi quyền ném `PermissionDenied` (thành 403), lỗi quy tắc ném `BookingRuleError` (thành thông báo trên trang). Thêm BR-15, BR-16. Đường dẫn: `/bookings/pending/`, `/bookings/<id>/approve/`, `/reject/`, `/cancel/`, chỉ POST và có CSRF |
 | 07/12/2026 | Làm lại giao diện: hệ thống thiết kế trong `static/css/app.css`, thẻ tài nguyên theo nhóm, lịch tuần gộp các ô của một lượt đặt thành một khối (`Cell.rowspan`, `Cell.covered`), form đặt có cột quy định lấy từ cấu hình. Thêm ADR-10. Phát hiện và sửa deadlock khi đặt đồng thời, thêm ADR-11 |
+| 07/12/2026 | Thêm `AuditLog` (BR-14, W3-03), ghi trong `_insert_booking` và `_move`, trang `/bookings/audit/` cho quản trị. Bảng chỉ thêm, không sửa. Xóa lượt đặt bị chặn bởi khóa ngoại `PROTECT` nên không mất dấu vết |
