@@ -18,6 +18,7 @@ Ngày lập: 06/12/2026. Mức khả năng (K) và tác động (T): Thấp, V�
 | R-12 | Khó tìm người dùng thử để lấy phản hồi | Vừa | Vừa | Tuần 3 chưa có ai thử | Nhờ sớm từ tuần 2; nếu không có đủ người, ghi trung thực và dùng ca sử dụng tự đánh giá | Chưa xảy ra |
 | R-13 | Mới kiểm chứng trên Linux với PostgreSQL 16, chưa chạy trên máy Windows của chủ dự án | Vừa | Vừa | `migrate` hoặc test báo lỗi trên máy thật (quyền `btree_gist`, đường dẫn, phiên bản Python) | Chạy README từng bước trên máy thật ngay khi cài xong (W1-06), ghi kết quả; sửa tài liệu nếu lệch | Giảm thiểu một phần: 07/12/2026 chủ dự án cài PostgreSQL 19 trên Windows, chạy `python manage.py test` được 170 test đạt. Chạy thử tay trên trình duyệt cũng đã làm xong cho luồng đặt và duyệt (ảnh chụp 07/12/2026); còn lại từ chối, hủy, đặt trùng |
 | R-14 | Chạy với `DEBUG=false` thì mất CSS và font vì Django không phục vụ file tĩnh | Cao nếu triển khai | Vừa | Trang hiện không có định dạng khi triển khai thử | Thêm `whitenoise` và chạy `collectstatic` khi làm link demo (tuần 4); ghi vào hướng dẫn triển khai | Chưa xảy ra |
+| R-15 | Email thông báo không tới người đặt (SMTP hỏng, vào thư rác, địa chỉ sai) | Vừa | Thấp | Đã thử với máy chủ SMTP giả ở máy phát triển; chưa thử với nhà cung cấp thật | Gửi lỗi chỉ ghi log và không chặn việc duyệt; kết quả luôn xem được ở "Lượt đặt của tôi". Khi demo, thử một tài khoản SMTP thật trước ngày bảo vệ; nếu không có, demo bằng console và nói rõ | Chưa xảy ra |
 
 ## Nhật ký thay đổi
 
@@ -27,3 +28,4 @@ Ngày lập: 06/12/2026. Mức khả năng (K) và tác động (T): Thấp, V�
 | 07/12/2026 | R-07 đã xử lý; R-02 giảm thiểu ở tầng cơ sở dữ liệu; thêm R-13 |
 | 07/12/2026 | R-13: test chạy đạt trên máy Windows của chủ dự án (PostgreSQL 19); phần còn lại chờ chạy thử trên trình duyệt |
 | 07/12/2026 | R-02 xảy ra một phần: đặt đồng thời không gây trùng lịch nhưng gây lỗi 500 do deadlock (3,4% trong thử nghiệm áp lực); đã sửa bằng khóa tài nguyên (ADR-11). Thêm R-14 |
+| 07/12/2026 | Thêm R-15 (email); đã kiểm với SMTP giả, chưa với nhà cung cấp thật |

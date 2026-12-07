@@ -47,7 +47,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W3-01 | Duyệt, từ chối, hủy; máy trạng thái BR-09 (xong 07/12/2026, làm sớm) | 7 | 4 | W2-04 |
 | W3-02 | Kiểm thử quyền TC-08, TC-09, TC-13, TC-14 (xong 07/12/2026 qua nghiệp vụ và view; còn kiểm tay) | 8 | 3 | W3-01 |
 | W3-03 | Nhật ký thao tác, trang xem nhật ký cho quản trị (xong 07/12/2026, làm sớm) | 7 | 2 | W3-01 |
-| W3-04 | Email thông báo duyệt hoặc từ chối | 7 | 3 | W3-01 |
+| W3-04 | Email thông báo duyệt hoặc từ chối (xong 07/12/2026, làm sớm; chưa thử với SMTP thật) | 7 | 3 | W3-01 |
 | W3-05 | Đặt lặp hàng tuần (nếu đúng tiến độ) | 7 | 4 | W3-01 |
 | W3-06 | Xuất `.ics` (nếu đúng tiến độ) | 7 | 2 | W3-01 |
 | W3-07 | Cho 2–3 người dùng thử, ghi phản hồi; sửa lỗi | 8 | 2 | W3-01 |
@@ -118,6 +118,7 @@ Mốc tự kiểm tra:
 | 07/12/2026 (lần 5) | Chủ dự án chạy thử tay trên Windows: đặt phòng, duyệt, xem lịch đều đúng (ảnh chụp). Sửa thông báo duyệt dùng họ tên, đổi màu ô lịch cho dễ phân biệt; 172 test đạt | Hai lỗi nhỏ về giao diện chỉ thấy khi nhìn bằng mắt, test tự động không bắt được. Còn thiếu thử tay: từ chối, hủy, đặt trùng |
 | 07/12/2026 (lần 6) | Làm lại giao diện theo hệ thống thiết kế mới (CSS riêng, font Be Vietnam Pro, thẻ tài nguyên, lịch gộp khối, trang chủ có lượt đặt tiếp theo); chụp ảnh các trang vào `docs/screenshots`; 196 test đạt | Tìm ra lỗi thật: đặt đồng thời bởi nhiều người khác nhau gây deadlock ở PostgreSQL và lỗi 500 (3,4% lượt đặt trong thử nghiệm áp lực). Test đồng thời cũ từng thất bại chập chờn và đã không bị bỏ qua. Sửa bằng khóa tài nguyên và thử lại; 0 lỗi trong 2.400 lượt đặt áp lực sau khi sửa |
 | 07/12/2026 (lần 7) | Làm nhật ký thao tác (W3-03, BR-14): bảng `AuditLog`, ghi trong cùng giao dịch khi tạo, duyệt, từ chối, hủy; trang `/bookings/audit/` cho quản trị có lọc và phân trang; 221 test đạt | Thêm nhật ký làm một test đồng thời cũ hỏng vì khóa ngoại `PROTECT` (test xóa lượt đặt giữa các vòng); đã sửa test, không nới khóa ngoại. Kiểm tra ngược 12 đột biến: 10 bị bắt, 2 lọt đều là đột biến tương đương (xem TEST-REPORT 4.6) |
+| 07/12/2026 (lần 8) | Làm email thông báo duyệt hoặc từ chối (W3-04, FR-08): `notifications.py`, gửi sau commit, kèm lý do và liên kết; 239 test đạt | Thử thật qua một máy chủ SMTP giả: email tiếng Việt tới đúng người, nội dung đúng; khi SMTP không chạy, việc duyệt vẫn thành công và lỗi được ghi log. Kiểm tra ngược 14 đột biến: lần đầu lọt 1 thật (gửi nhầm cho người duyệt vì test dùng người duyệt không có email), đã bổ sung; 2 lọt còn lại là tương đương. Chưa thử với nhà cung cấp SMTP thật |
 
 ## 7. Sổ quản lý thay đổi
 

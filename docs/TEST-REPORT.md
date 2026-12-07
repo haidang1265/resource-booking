@@ -13,10 +13,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 5 | 07/12/2026 | 172 | Đạt | Sửa sau lần chạy thử tay: thông báo duyệt dùng họ tên, chú thích và màu ô lịch (2 test mới) |
 | 6 | 07/12/2026 | 196 | Đạt | Giao diện mới (tài nguyên theo nhóm, lịch gộp khối, trang chủ, form có quy định); sửa lỗi deadlock khi đặt đồng thời (6 test mới); lặp 6 lần đều đạt |
 | 7 | 07/12/2026 | 221 | Đạt | Nhật ký thao tác BR-14: model, ghi trong giao dịch, trang cho quản trị (25 test mới); lặp 3 lần đều đạt |
+| 8 | 07/12/2026 | 239 | Đạt | Email thông báo duyệt hoặc từ chối (18 test mới); lặp 2 lần đều đạt |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 7: `accounts` 18, `resources` 17, `bookings` 186. Lần 7 chạy khoảng 34 giây, lặp 3 lần liên tiếp đều đạt (lần 6 đã lặp 6 lần).
+Phân bổ lần 8: `accounts` 18, `resources` 17, `bookings` 204. Lần 8 chạy khoảng 41 giây, lặp 2 lần liên tiếp đều đạt (lần 7 lặp 3 lần, lần 6 lặp 6 lần).
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
@@ -166,6 +167,28 @@ Sửa cố ý trên bản sao, chạy riêng `bookings.test_audit` (25 test).
 
 Hai đột biến lọt đều không đổi hành vi nên không cần thêm test. Có kiểm tra riêng rằng nếu ghi nhật ký lỗi thì đổi trạng thái cũng bị hoàn tác, và người thua trong đặt đồng thời không để lại dòng nhật ký.
 
+### 4.7. Email thông báo (lần 8)
+
+Sửa cố ý trên bản sao, chạy riêng `bookings.test_notifications` (18 test).
+
+| Đột biến | Kết quả |
+|---|---|
+| Gửi ngay trong giao dịch thay vì sau commit | Bắt |
+| Duyệt không gửi / từ chối không gửi | Bắt |
+| Gửi lỗi làm hỏng thao tác (bỏ `try/except`) | Bắt |
+| Email từ chối thiếu lý do | Bắt |
+| Bỏ giới hạn thời gian SMTP | Bắt |
+| Email không có liên kết, thiếu người xử lý, đảo nội dung duyệt và từ chối | Bắt |
+| Bỏ chặn trạng thái chờ duyệt | Bắt |
+| Không ghi log khi gửi lỗi | Bắt |
+| Gửi nhầm cho người duyệt | Lọt lần đầu, bắt sau khi sửa test |
+| Bỏ kiểm tra người đặt không có email | Lọt: địa chỉ rỗng bị Django loại khi gửi nên hành vi không đổi (tương đương) |
+| Hủy cũng hẹn gửi email | Lọt: hàm soạn email chỉ chấp nhận trạng thái đã duyệt hoặc từ chối nên không gửi gì (tương đương, hai lớp chặn) |
+
+Lọt thật: test đầu dùng người duyệt không có email, nên lỗi gửi nhầm sang người duyệt vẫn "gửi cho người đặt" nhờ nhánh dự phòng. Đã cho người duyệt một địa chỉ riêng và kiểm người nhận chính xác là người đặt.
+
+**Kiểm bằng tay ở máy phát triển (không tính vào số test):** chạy luồng HTTP thật (đặt, duyệt, từ chối) với `EMAIL_BACKEND` là SMTP trỏ tới máy chủ SMTP giả `aiosmtpd` ở cổng 1025. Nhận đúng 2 email, tiêu đề và nội dung tiếng Việt đúng, mã hóa UTF-8, người nhận là người đặt. Khi tắt máy chủ SMTP, việc duyệt vẫn trả 302 và trạng thái `APPROVED`, lỗi kết nối được ghi log. Chưa thử với nhà cung cấp SMTP thật.
+
 ## 5. Lỗi và sửa
 
 **Lỗi trong mã (07/12/2026, lần 6): deadlock khi đặt đồng thời.** Test đồng thời cũ thất bại chập chờn (1 trong khoảng 13 lần chạy cả bộ). Truy nguyên cho thấy khi hai người khác nhau đặt chồng giờ đúng cùng lúc, PostgreSQL phát hiện deadlock khi kiểm ràng buộc loại trừ và hủy một giao dịch; `create_booking` chỉ dịch `IntegrityError` nên người bị hủy nhận lỗi 500 thay vì thông báo trùng lịch. Dữ liệu không bao giờ bị trùng (mỗi vòng thử đều đúng 1 lượt trong CSDL). Thử nghiệm áp lực (8 người khác nhau, đặt chồng giờ, nhiều vòng): trước khi sửa 41 lỗi trong 1.200 lượt đặt (3,4%); chỉ thêm thử lại: 14 lỗi trong 1.200; thêm khóa dòng tài nguyên (ADR-11): 0 lỗi trong 2.400. Các test thêm: 4 test xác định bằng giả lập deadlock (thử lại, báo trùng lịch thay vì lỗi, bỏ cuộc sau 3 lần, không thử lại lỗi khác), 1 test đồng thời 20 vòng, 1 test xác định rằng đặt lịch phải chờ khi dòng tài nguyên đang bị khóa. Kiểm tra ngược mục 4.5.
@@ -174,6 +197,7 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 
 ## 6. Hạn chế hiện tại
 
+- Email (FR-08) chỉ gửi cho kết quả duyệt và từ chối, không gửi khi hủy (kể cả quản trị hủy hộ), không thử lại khi lỗi, gửi đồng bộ trong yêu cầu. Chưa thử với nhà cung cấp SMTP thật; người dùng mẫu dùng địa chỉ `@demo.local` nên email không tới hộp thư thật.
 - Nhật ký thao tác (BR-14) chỉ ghi các thao tác từ lúc có bảng `AuditLog`; các lượt đặt tạo trước đó (ví dụ dữ liệu thử trên máy) không có dòng nhật ký. Quyền "chỉ thêm" được giữ ở mức mã (`save()` và trang quản trị), còn ai có quyền truy cập trực tiếp vào cơ sở dữ liệu vẫn sửa được. Chưa kiểm tay trên trình duyệt thật.
 - Giao diện mới được kiểm bằng client kiểm thử của Django, chưa kiểm tay trên trình duyệt thật (bố cục, ô ngày giờ, màu lịch).
 - Test đồng thời chạy ở tầng ORM và tầng nghiệp vụ, chưa qua yêu cầu HTTP. Test đồng thời của duyệt/từ chối dựa vào lịch chạy luồng nên về lý thuyết có thể bỏ sót; đã chạy lặp 8 lần đều ổn định.
@@ -191,3 +215,4 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 | 07/12/2026 | Cập nhật lần chạy 4 (170 test): TC-08, TC-09, TC-13, TC-14 đạt; thêm mục 4.4 |
 | 07/12/2026 | Cập nhật lần chạy 3 (112 test), thêm mức kiểm "view" cho TC-01, 02, 05, 07; thêm kiểm tra ngược giao diện (mục 4.3) |
 | 07/12/2026 | Cập nhật lần chạy 7 (221 test): nhật ký thao tác (BR-14), thêm mục 4.6 |
+| 07/12/2026 | Cập nhật lần chạy 8 (239 test): email thông báo (FR-08), thêm mục 4.7 |

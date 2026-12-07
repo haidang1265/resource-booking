@@ -19,7 +19,7 @@ Bối cảnh là mô phỏng, dùng dữ liệu giả; không có khách hàng t
 - Quản lý danh mục tài nguyên và giờ mở cửa.
 - Xem lịch tuần theo tài nguyên.
 - Đặt, duyệt hoặc từ chối, hủy lượt đặt; chống trùng lịch ở tầng cơ sở dữ liệu.
-- Nhật ký thao tác (đã có, quản trị xem ở mục Nhật ký); thông báo email (chưa làm).
+- Nhật ký thao tác (quản trị xem ở mục Nhật ký); email cho người đặt khi lượt đặt được duyệt hoặc bị từ chối (cấu hình trong `.env`, mặc định in ra console).
 - Nếu còn thời gian: đặt lặp hàng tuần, xuất lịch `.ics`, báo cáo sử dụng.
 
 Phạm vi đầy đủ: `docs/PROJECT.md`.
