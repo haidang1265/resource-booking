@@ -64,4 +64,6 @@ docs/              Hồ sơ dự án (ý tưởng, yêu cầu, kế hoạch, r�
 Phần này cần được cập nhật trung thực trong suốt dự án.
 
 - **Công cụ AI:** Claude (Anthropic) được dùng để hỗ trợ phân tích, soạn hồ sơ và dựng khung mã. Các commit có sự hỗ trợ của Claude đều có dòng `Co-Authored-By` ở cuối thông điệp commit.
+- **Font:** Be Vietnam Pro (SIL Open Font License 1.1, tác giả The Be Vietnam Pro Project Authors), nhúng trong `static/fonts` cùng tệp giấy phép, lấy từ gói `@fontsource/be-vietnam-pro`. Không tải font từ mạng.
+- **Ảnh chụp giao diện:** `docs/screenshots`.
 - **Phần tự thực hiện, thư viện, template:** sẽ liệt kê ở `docs/RELEASE.md` khi bàn giao.

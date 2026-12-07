@@ -11,10 +11,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 3 | 07/12/2026 | 112 | Đạt | Thêm lưới lịch tuần (13 test) và các view: danh sách tài nguyên, lịch, form đặt, lượt đặt của tôi (31 test) |
 | 4 | 07/12/2026 | 170 | Đạt | Thêm duyệt, từ chối, hủy ở tầng nghiệp vụ (36 test) và qua view (22 test) |
 | 5 | 07/12/2026 | 172 | Đạt | Sửa sau lần chạy thử tay: thông báo duyệt dùng họ tên, chú thích và màu ô lịch (2 test mới) |
+| 6 | 07/12/2026 | 196 | Đạt | Giao diện mới (tài nguyên theo nhóm, lịch gộp khối, trang chủ, form có quy định); sửa lỗi deadlock khi đặt đồng thời (6 test mới); lặp 6 lần đều đạt |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 4: `accounts` 15, `resources` 13, `bookings` 142 (nghiệp vụ và CSDL 40, lịch 13, view đặt chỗ 31, duyệt/hủy nghiệp vụ 36, duyệt/hủy view 22). Lần 4 chạy khoảng 20 giây.
+Phân bổ lần 6: `accounts` 18, `resources` 17, `bookings` 161. Lần 6 chạy khoảng 28 giây. Lần chạy 6 được lặp 6 lần liên tiếp, đều đạt.
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
@@ -130,9 +131,24 @@ Sửa cố ý 18 chỗ trên bản sao ngoài repo, chạy `bookings.test_decisi
 
 Chưa thử đột biến "bỏ `approver_required` ở view" vì tầng nghiệp vụ vẫn chặn nhân viên (hai lớp bảo vệ), nên đột biến đó tương đương về hành vi.
 
+### 4.5. Sửa deadlock (lần 6)
+
+Sửa cố ý trên bản sao, mỗi cấu hình chạy 4 lần.
+
+| Đột biến | Kết quả |
+|---|---|
+| Bỏ khóa tài nguyên (còn thử lại), chỉ với test đồng thời 20 vòng | Lọt 4/4 |
+| Bỏ khóa tài nguyên (còn thử lại), với thêm test chờ khóa | Bắt 4/4 |
+| Bỏ thử lại (còn khóa tài nguyên) | Bắt 4/4 |
+| Bỏ cả hai (như trước khi sửa) | Bắt 4/4 |
+
+Bài học: thử lại che bớt lỗi nên test đồng thời một mình không bảo vệ được khóa; cần thêm test xác định. Lần đầu test xác định này cũng sai: khóa `FOR UPDATE` trong test xung đột với khóa chia sẻ mà khóa ngoại tự lấy khi chèn, nên test chờ dù code không có khóa; đã đổi sang khóa `no_key` để chỉ bắt khóa của code.
+
 ## 5. Lỗi và sửa
 
-Chưa ghi nhận lỗi nào trong mã từ các test đã chạy. Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngược (mục 4.2) và đã bổ sung test. Mục này sẽ được cập nhật khi có lỗi thật, kèm commit sửa.
+**Lỗi trong mã (07/12/2026, lần 6): deadlock khi đặt đồng thời.** Test đồng thời cũ thất bại chập chờn (1 trong khoảng 13 lần chạy cả bộ). Truy nguyên cho thấy khi hai người khác nhau đặt chồng giờ đúng cùng lúc, PostgreSQL phát hiện deadlock khi kiểm ràng buộc loại trừ và hủy một giao dịch; `create_booking` chỉ dịch `IntegrityError` nên người bị hủy nhận lỗi 500 thay vì thông báo trùng lịch. Dữ liệu không bao giờ bị trùng (mỗi vòng thử đều đúng 1 lượt trong CSDL). Thử nghiệm áp lực (8 người khác nhau, đặt chồng giờ, nhiều vòng): trước khi sửa 41 lỗi trong 1.200 lượt đặt (3,4%); chỉ thêm thử lại: 14 lỗi trong 1.200; thêm khóa dòng tài nguyên (ADR-11): 0 lỗi trong 2.400. Các test thêm: 4 test xác định bằng giả lập deadlock (thử lại, báo trùng lịch thay vì lỗi, bỏ cuộc sau 3 lần, không thử lại lỗi khác), 1 test đồng thời 20 vòng, 1 test xác định rằng đặt lịch phải chờ khi dòng tài nguyên đang bị khóa. Kiểm tra ngược mục 4.5.
+
+Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngược (mục 4.2) và đã bổ sung test. Mục này sẽ được cập nhật khi có lỗi thật, kèm commit sửa.
 
 ## 6. Hạn chế hiện tại
 
