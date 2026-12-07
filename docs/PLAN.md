@@ -26,7 +26,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W1-03 | Kế hoạch, rủi ro, quy ước Git (`PLAN.md`, `RISKS.md`) | 5, 6 | 2 | W1-02 | Xong (bản 0.1) |
 | W1-04 | Thiết kế kiến trúc, dữ liệu, giao diện, API (`ARCHITECTURE.md`) | 4 | 3 | W1-02 | Xong (bản 0.1) |
 | W1-05 | Khởi tạo repo và khung Django | 6, 7 | 2 | W1-04 | Xong (06/12/2026, mới chạy `manage.py check`) |
-| W1-06 | Cài môi trường trên máy cá nhân (Python, PostgreSQL, VS Code), chạy được khung | 7 | 2 | W1-05 | Xong một phần (07/12/2026: cài xong, test 170 đạt trên Windows; còn chạy thử trên trình duyệt) |
+| W1-06 | Cài môi trường trên máy cá nhân (Python, PostgreSQL, VS Code), chạy được khung | 7 | 2 | W1-05 | Xong (07/12/2026: cài xong, test 170 đạt trên Windows, chạy thử đặt và duyệt trên trình duyệt) |
 | W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Xong (07/12/2026, 15 test đạt trên PostgreSQL 16) |
 | W1-08 | Đẩy repo lên GitHub, xác nhận người chấm truy cập được | 6 | 0,5 | | Một phần: đã đẩy lên GitHub (07/12/2026); còn xác nhận quyền truy cập cho người chấm |
 
@@ -115,6 +115,7 @@ Mốc tự kiểm tra:
 | 07/12/2026 (lần 2) | Chủ dự án gộp bản cập nhật vào repo thành công (15 commit). Làm quản lý tài nguyên qua trang quản trị, lệnh `seed_resources`, tầng nghiệp vụ `bookings/services.py` với các quy tắc BR-01 đến BR-07, BR-11; 68 test đạt | Kiểm tra ngược 5 đột biến: 4 bị test bắt ngay, 1 lọt (bỏ kiểm tra trước trùng lịch) vì lỗi vẫn được dịch từ ràng buộc cơ sở dữ liệu; đã thêm test thứ tự báo lỗi nên đột biến này bị bắt. Chưa có giao diện lịch và đặt chỗ |
 | 07/12/2026 (lần 3) | Làm giao diện: danh sách tài nguyên, lịch tuần (`bookings/calendar.py`), form đặt chỗ, trang lượt đặt của tôi; 112 test đạt | Test đầu tiên của lịch bị sai vì chú thích màu cũng chứa chữ "Của bạn" nên khẳng định "không có" thất bại và khẳng định "có" đúng một cách vô nghĩa; đã sửa để kiểm nhãn trong ô. Kiểm tra ngược 11 đột biến ở lịch và view: bắt được cả 11. Chưa xem giao diện trên trình duyệt thật, chưa có duyệt, từ chối, hủy |
 | 07/12/2026 (lần 4) | Làm duyệt, từ chối, hủy: `approve_booking`, `reject_booking`, `cancel_booking`, bảng chuyển trạng thái, hàng chờ duyệt, nút hủy; 170 test đạt | Kiểm tra ngược 18 đột biến: lần đầu lọt 1 (thứ tự hàng chờ chỉ được thử bằng tài khoản quản trị), đã thêm test và đột biến này bị bắt. Test đồng thời duyệt/từ chối cùng lúc chạy lặp 8 lần đều ổn định. Chưa ghi nhật ký thao tác (BR-14), chưa email, chưa kiểm tay trên trình duyệt |
+| 07/12/2026 (lần 5) | Chủ dự án chạy thử tay trên Windows: đặt phòng, duyệt, xem lịch đều đúng (ảnh chụp). Sửa thông báo duyệt dùng họ tên, đổi màu ô lịch cho dễ phân biệt; 172 test đạt | Hai lỗi nhỏ về giao diện chỉ thấy khi nhìn bằng mắt, test tự động không bắt được. Còn thiếu thử tay: từ chối, hủy, đặt trùng |
 
 ## 7. Sổ quản lý thay đổi
 

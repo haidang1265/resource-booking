@@ -108,6 +108,11 @@ def my_bookings(request):
     return render(request, "bookings/mine.html", {"upcoming": upcoming, "history": history, "now": now})
 
 
+def _display_name(user) -> str:
+    # Cùng cách gọi với trang Chờ duyệt: họ tên nếu có, không thì tên đăng nhập.
+    return user.get_full_name() or user.get_username()
+
+
 def _run_decision(request, action, success_text, redirect_to, *args):
     """Chạy một thao tác duyệt/từ chối/hủy. Lỗi quyền thành 403 (do Django xử lý), lỗi quy tắc thành thông báo."""
     try:
@@ -146,7 +151,7 @@ def approve(request, pk):
     return _run_decision(
         request,
         lambda user, booking_pk: approve_booking(user, booking_pk, now=timezone.now()),
-        lambda booking: f"Đã duyệt lượt đặt '{booking.resource.name}' của {booking.user.get_username()}.",
+        lambda booking: f"Đã duyệt lượt đặt '{booking.resource.name}' của {_display_name(booking.user)}.",
         "bookings:pending",
         pk,
     )
@@ -158,7 +163,7 @@ def reject(request, pk):
     return _run_decision(
         request,
         lambda user, booking_pk: reject_booking(user, booking_pk, request.POST.get("reason", ""), now=timezone.now()),
-        lambda booking: f"Đã từ chối lượt đặt '{booking.resource.name}' của {booking.user.get_username()}.",
+        lambda booking: f"Đã từ chối lượt đặt '{booking.resource.name}' của {_display_name(booking.user)}.",
         "bookings:pending",
         pk,
     )

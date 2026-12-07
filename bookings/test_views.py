@@ -87,6 +87,11 @@ class CalendarViewTests(ViewTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "07/12/2026 – 13/12/2026")
 
+    def test_legend_names_every_cell_state(self):
+        response = self.client.get(self.calendar_url())
+        for label in ("Trống", "Đã đặt", "Không mở cửa", "Đã qua"):
+            self.assertContains(response, label)
+
     def test_default_is_current_week_without_link_back_to_it(self):
         response = self.client.get(self.calendar_url())
         self.assertContains(response, "07/12/2026 – 13/12/2026")

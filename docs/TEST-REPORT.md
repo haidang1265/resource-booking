@@ -10,6 +10,7 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 2 | 07/12/2026 | 68 | Đạt | Thêm tầng nghiệp vụ đặt lịch, quản trị tài nguyên, dữ liệu mẫu tài nguyên |
 | 3 | 07/12/2026 | 112 | Đạt | Thêm lưới lịch tuần (13 test) và các view: danh sách tài nguyên, lịch, form đặt, lượt đặt của tôi (31 test) |
 | 4 | 07/12/2026 | 170 | Đạt | Thêm duyệt, từ chối, hủy ở tầng nghiệp vụ (36 test) và qua view (22 test) |
+| 5 | 07/12/2026 | 172 | Đạt | Sửa sau lần chạy thử tay: thông báo duyệt dùng họ tên, chú thích và màu ô lịch (2 test mới) |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
@@ -17,7 +18,7 @@ Phân bổ lần 4: `accounts` 15, `resources` 13, `bookings` 142 (nghiệp vụ
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
-**Chưa kiểm:** chạy thử qua trình duyệt trên Windows (xem R-13 trong `RISKS.md`).
+**Chạy thử tay trên trình duyệt (chủ dự án gửi ảnh chụp màn hình, 07/12/2026):** luồng nhân viên đặt, người duyệt thấy trong hàng chờ và duyệt, lịch tuần hiện lượt đã duyệt, đều chạy đúng. Hai điểm cần chỉnh được phát hiện từ ảnh: thông báo sau khi duyệt dùng tên đăng nhập trong khi trang Chờ duyệt dùng họ tên; ba màu ô lịch (đã qua, không mở cửa, trống) quá gần nhau, khó phân biệt. Đã sửa ở lần chạy 5. Chưa kiểm tay: từ chối có lý do, hủy, đặt trùng trên trình duyệt thật.
 
 ## 2. Đối chiếu với ca kiểm thử trong `PROJECT.md`
 

@@ -82,6 +82,14 @@ class ApproveViewTests(DecisionViewTestCase):
         self.assertEqual(self.status_of(booking), S.APPROVED)
         self.assertContains(self.client.get(response["Location"]), "Đã duyệt lượt đặt")
 
+    def test_messages_use_full_name_like_the_queue_page(self):
+        self.users["owner"].first_name, self.users["owner"].last_name = "Nhân viên", "Một"
+        self.users["owner"].save()
+        approved, rejected = self.pending(), self.pending(start=at(11), end=at(12))
+        self.login("approver")
+        self.assertContains(self.client.get(self.post("approve", approved)["Location"]), "của Nhân viên Một")
+        self.assertContains(self.client.get(self.post("reject", rejected, reason="Lý do")["Location"]), "của Nhân viên Một")
+
     def test_staff_post_is_forbidden_and_changes_nothing(self):  # TC-08
         booking = self.pending()
         for who in ("owner", "other"):
