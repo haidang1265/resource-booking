@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, OperationalError, connection, transaction
 from django.test import TestCase, TransactionTestCase
 
 from accounts.models import User
@@ -130,6 +130,11 @@ class ConcurrentBookingTests(TransactionTestCase):
                 start = at(9, index * 5)
                 book(room, user, start, start + timedelta(hours=1), Booking.Status.PENDING)
             except IntegrityError:
+                outcome = "conflict"
+            except OperationalError as error:
+                # PostgreSQL có thể hủy một bên vì deadlock khi kiểm ràng buộc loại trừ; cũng là từ chối hợp lệ.
+                if getattr(error.__cause__, "sqlstate", None) != "40P01":
+                    raise
                 outcome = "conflict"
             finally:
                 connection.close()  # mỗi luồng tự đóng kết nối của nó

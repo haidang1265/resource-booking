@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.utils import timezone
 
 from accounts.models import User
@@ -28,6 +28,8 @@ TOO_FAR = "TOO_FAR"
 OUTSIDE_HOURS = "OUTSIDE_HOURS"
 OVERLAP = "OVERLAP"
 QUOTA = "QUOTA"
+DEADLOCK_SQLSTATE = "40P01"  # mã lỗi deadlock của PostgreSQL
+DEADLOCK_ATTEMPTS = 3
 INVALID_TRANSITION = "INVALID_TRANSITION"
 REASON_REQUIRED = "REASON_REQUIRED"
 TOO_LATE = "TOO_LATE"
@@ -144,11 +146,32 @@ def create_booking(
     now = now or timezone.now()
     _check_time_shape(resource, start, end, now)
 
+    for attempt in range(1, DEADLOCK_ATTEMPTS + 1):
+        try:
+            return _insert_booking(user, resource, start, end, purpose, now)
+        except OperationalError as error:
+            # Hai người khác nhau đặt chồng giờ đúng cùng lúc có thể khiến PostgreSQL phát hiện deadlock khi
+            # kiểm ràng buộc loại trừ và hủy một giao dịch. Dữ liệu vẫn đúng, nhưng người bị hủy không nên thấy
+            # lỗi 500: thử lại, lần sau sẽ thấy lượt của người thắng và báo trùng lịch như bình thường.
+            if not _is_deadlock(error) or attempt == DEADLOCK_ATTEMPTS:
+                raise
+
+
+def _is_deadlock(error: OperationalError) -> bool:
+    return getattr(error.__cause__, "sqlstate", None) == DEADLOCK_SQLSTATE
+
+
+def _insert_booking(user, resource, start, end, purpose, now) -> Booking:
+    """Một lần thử tạo lượt đặt trong giao dịch riêng (phải gọi ở ngoài mọi giao dịch khác)."""
     try:
         with transaction.atomic():
             # Khóa dòng người dùng để hai lượt đặt đồng thời của cùng một người
             # không cùng vượt hạn mức (BR-07).
             User.objects.select_for_update().get(pk=user.pk)
+            # Khóa dòng tài nguyên để các lượt đặt cùng tài nguyên xếp hàng với nhau. Nếu không, nhiều người
+            # cùng ghi vào ràng buộc loại trừ sẽ chờ lẫn nhau và PostgreSQL hủy bớt bằng deadlock. Thứ tự khóa
+            # luôn là người dùng rồi tài nguyên nên không tạo vòng chờ. Ràng buộc ở CSDL vẫn là lớp bảo vệ cuối.
+            Resource.objects.select_for_update(no_key=True).get(pk=resource.pk)
 
             conflict = _find_conflict(resource, start, end)
             if conflict is not None:

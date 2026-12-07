@@ -212,3 +212,75 @@ class ConcurrentServiceTests(TransactionTestCase):
         self.assertEqual(outcomes.count("ok"), 1, outcomes)
         self.assertEqual(outcomes.count(services.OVERLAP), self.THREADS - 1, outcomes)
         self.assertEqual(Booking.objects.count(), 1)
+
+
+class DeadlockRetryTests(TestCase):
+    """PostgreSQL có thể hủy một giao dịch vì deadlock khi hai người đặt chồng giờ cùng lúc. Người dùng không được thấy lỗi 500."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user("nv", password="x-thu-nghiem-1")
+        cls.other = User.objects.create_user("nv2", password="x-thu-nghiem-1")
+        cls.room = Resource.objects.create(name="Phòng họp A", requires_approval=False)
+        add_weekday_hours(cls.room)
+
+    @staticmethod
+    def deadlock():
+        from django.db import OperationalError
+
+        class FakePostgresDeadlock(Exception):
+            sqlstate = "40P01"  # giống psycopg.errors.DeadlockDetected
+
+        error = OperationalError("deadlock detected")
+        error.__cause__ = FakePostgresDeadlock()
+        return error
+
+    def flaky_create(self, failures, error=None):
+        """Giả lập `Booking.objects.create` thất bại `failures` lần đầu rồi chạy thật."""
+        real_create = Booking.objects.create
+        calls = []
+
+        def create(**kwargs):
+            calls.append(kwargs)
+            if len(calls) <= failures:
+                raise error or self.deadlock()
+            return real_create(**kwargs)
+
+        return mock.patch.object(Booking.objects, "create", side_effect=create), calls
+
+    def test_retries_after_deadlock_and_succeeds(self):
+        patcher, calls = self.flaky_create(failures=1)
+        with patcher:
+            booking = create_booking(self.user, self.room, at(9), at(10), now=NOW)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(Booking.objects.get(), booking)
+
+    def test_deadlock_loser_gets_friendly_overlap_error_not_a_crash(self):
+        winner = Booking.objects.create(
+            resource=self.room, user=self.other, start_at=at(9), end_at=at(10), status=Booking.Status.APPROVED
+        )
+        # Lần thử đầu: lúc kiểm trước chưa thấy lượt của người thắng, ghi thì bị deadlock.
+        # Lần thử sau: thấy lượt đã được ghi.
+        patcher, calls = self.flaky_create(failures=1)
+        with mock.patch("bookings.services._find_conflict", side_effect=[None, winner]), patcher:
+            with self.assertRaises(BookingRuleError) as ctx:
+                create_booking(self.user, self.room, at(9, 30), at(10, 30), now=NOW)
+        self.assertEqual(ctx.exception.code, "OVERLAP")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(Booking.objects.count(), 1)
+
+    def test_gives_up_after_three_attempts(self):
+        from django.db import OperationalError
+
+        patcher, calls = self.flaky_create(failures=99)
+        with patcher, self.assertRaises(OperationalError):
+            create_booking(self.user, self.room, at(9), at(10), now=NOW)
+        self.assertEqual(len(calls), 3)
+
+    def test_other_database_errors_are_not_retried(self):
+        from django.db import OperationalError
+
+        patcher, calls = self.flaky_create(failures=99, error=OperationalError("connection lost"))
+        with patcher, self.assertRaises(OperationalError):
+            create_booking(self.user, self.room, at(9), at(10), now=NOW)
+        self.assertEqual(len(calls), 1)

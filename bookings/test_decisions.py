@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 
 from django.core.exceptions import PermissionDenied
-from django.db import connection
+from django.db import connection, transaction
 from django.test import TestCase, TransactionTestCase
 
 from accounts.models import User
@@ -347,3 +347,67 @@ class ConcurrentDecisionTests(TransactionTestCase):
         self.booking.refresh_from_db()
         self.assertEqual(self.booking.status, S.CANCELLED, outcomes)
         self.assertIn(outcomes, (["ok", "ok"], [services.INVALID_TRANSITION, "ok"]))
+
+
+class ConcurrentCreateByDifferentUsersTests(TransactionTestCase):
+    """Nhiều người khác nhau đặt chồng giờ cùng lúc: đúng một người thành công, không ai gặp lỗi 500.
+
+    Người dùng khác nhau không chung khóa dòng người dùng, nên cuộc đua rơi vào ràng buộc loại trừ của
+    PostgreSQL, nơi từng xảy ra deadlock (khoảng 3% lượt đặt trong thử nghiệm áp lực).
+    """
+
+    THREADS = 8
+    ROUNDS = 20
+
+    def test_no_crash_and_exactly_one_winner_per_round(self):
+        room = Resource.objects.create(name="Phòng họp A", requires_approval=False)
+        add_weekday_hours(room)
+        users = [User.objects.create_user(f"u{i}", password="x-thu-nghiem-1") for i in range(self.THREADS)]
+        for round_number in range(self.ROUNDS):
+            Booking.objects.all().delete()
+            barrier = threading.Barrier(self.THREADS)
+
+            def attempt(index):
+                try:
+                    barrier.wait(timeout=10)
+                    start = at(9, 15 * (index % 4))  # các khung lệch nhau nhưng đều giao nhau
+                    create_booking(users[index], room, start, start.replace(hour=start.hour + 1), now=NOW)
+                    return "ok"
+                except BookingRuleError as error:
+                    return error.code
+                finally:
+                    connection.close()
+
+            with ThreadPoolExecutor(max_workers=self.THREADS) as pool:
+                outcomes = list(pool.map(attempt, range(self.THREADS)))
+            self.assertEqual(outcomes.count("ok"), 1, (round_number, outcomes))
+            self.assertEqual(outcomes.count(services.OVERLAP), self.THREADS - 1, (round_number, outcomes))
+            self.assertEqual(Booking.objects.count(), 1)
+
+    def test_booking_waits_while_the_resource_row_is_locked(self):
+        """Khóa dòng tài nguyên là thứ giữ cho các lượt đặt cùng tài nguyên xếp hàng thay vì va nhau ở CSDL."""
+        room = Resource.objects.create(name="Phòng họp A", requires_approval=False)
+        add_weekday_hours(room)
+        user = User.objects.create_user("u", password="x-thu-nghiem-1")
+        finished = threading.Event()
+        errors = []
+
+        def book():
+            try:
+                create_booking(user, room, at(9), at(10), now=NOW)
+            except Exception as error:  # noqa: BLE001 - báo lại cho luồng chính
+                errors.append(error)
+            finally:
+                finished.set()
+                connection.close()
+
+        worker = threading.Thread(target=book)
+        with transaction.atomic():
+            # no_key: không xung đột với khóa chia sẻ mà khóa ngoại tự lấy, nên chỉ chặn nếu code có khóa dòng này.
+            Resource.objects.select_for_update(no_key=True).get(pk=room.pk)  # giữ khóa
+            worker.start()
+            self.assertFalse(finished.wait(timeout=0.8), "đặt lịch không chờ khóa tài nguyên")
+        worker.join(timeout=10)  # khóa đã nhả
+        self.assertTrue(finished.is_set())
+        self.assertEqual(errors, [])
+        self.assertEqual(Booking.objects.count(), 1)
