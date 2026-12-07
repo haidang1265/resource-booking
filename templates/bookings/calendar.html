@@ -1,56 +1,73 @@
 {% extends "base.html" %}
 {% block title %}Lịch {{ resource.name }} · Đặt lịch tài nguyên{% endblock %}
-{% block main_class %} class="wide"{% endblock %}
+{% block main_class %} page--wide{% endblock %}
 {% block content %}
-<h1>{{ resource.name }}</h1>
-<p class="muted">
-  {{ resource.get_type_display }}{% if resource.capacity %} · {{ resource.capacity }} chỗ{% endif %}{% if resource.location %} · {{ resource.location }}{% endif %}
-  · {% if resource.requires_approval %}cần duyệt{% else %}tự duyệt{% endif %}
-</p>
-
-<div class="row-nav">
-  <a href="?week={{ prev_week|date:'Y-m-d' }}">&larr; Tuần trước</a>
-  <strong>{{ monday|date:"d/m/Y" }} – {{ sunday|date:"d/m/Y" }}</strong>
-  <span>
-    {% if not is_current_week %}<a href="?week={{ this_week|date:'Y-m-d' }}">Tuần này</a> · {% endif %}
-    <a href="?week={{ next_week|date:'Y-m-d' }}">Tuần sau &rarr;</a>
-  </span>
+<div class="board">
+  <span class="board__icon">{% include "partials/type_icon.html" with type=resource.type %}</span>
+  <div>
+    <h1>{{ resource.name }}</h1>
+    <div class="board__meta">
+      <span class="tag">{{ resource.get_type_display }}</span>
+      {% if resource.capacity %}<span class="tag">{{ resource.capacity }} chỗ</span>{% endif %}
+      {% if resource.location %}<span class="tag">{{ resource.location }}</span>{% endif %}
+      <span class="tag{% if not resource.requires_approval %} tag--auto{% endif %}">{% if resource.requires_approval %}Cần duyệt{% else %}Tự duyệt{% endif %}</span>
+    </div>
+  </div>
+  <a class="btn board__cta" href="{% url 'resources:list' %}">Tất cả tài nguyên</a>
 </div>
 
-<p class="legend">
-  <span class="free" style="background:#fff">Trống (bấm để đặt)</span>
-  <span style="background:#fecaca">Đã đặt</span>
-  <span style="background:#bfdbfe">Của bạn</span>
-  <span style="background:#d1d5db">Không mở cửa</span>
-  <span style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#e5e7eb 4px,#e5e7eb 5px)">Đã qua</span>
-</p>
+<div class="weeknav">
+  <span class="weeknav__range">{{ monday|date:"d/m/Y" }} – {{ sunday|date:"d/m/Y" }}</span>
+  <nav class="segment" aria-label="Chuyển tuần">
+    <a href="?week={{ prev_week|date:'Y-m-d' }}">&larr; Tuần trước</a>
+    {% if not is_current_week %}<a href="?week={{ this_week|date:'Y-m-d' }}">Tuần này</a>{% endif %}
+    <a href="?week={{ next_week|date:'Y-m-d' }}">Tuần sau &rarr;</a>
+  </nav>
+</div>
+
+<ul class="legend">
+  <li><span class="swatch swatch--free"></span>Trống, bấm để đặt</li>
+  <li><span class="swatch swatch--mine"></span>Của bạn</li>
+  <li><span class="swatch swatch--approved"></span>Đã duyệt</li>
+  <li><span class="swatch swatch--pending"></span>Chờ duyệt</li>
+  <li><span class="swatch swatch--past"></span>Đã qua</li>
+  <li><span class="swatch swatch--closed"></span>Không mở cửa</li>
+</ul>
 
 {% if grid.rows %}
+<div class="cal-scroll">
 <table class="cal">
   <thead>
     <tr>
-      <th></th>
-      {% for day in grid.days %}<th>{{ day|date:"D" }}<br>{{ day|date:"d/m" }}</th>{% endfor %}
+      <th class="time-col"></th>
+      {% for day in grid.days %}<th{% if day == today %} class="is-today" aria-current="date"{% endif %}>{{ day|date:"D" }}<small>{{ day|date:"d/m" }}</small></th>{% endfor %}
     </tr>
   </thead>
   <tbody>
   {% for row in grid.rows %}
-    <tr>
-      <td class="time">{{ row.label }}</td>
-      {% for cell in row.cells %}
+    <tr class="{% if row.label|slice:'-2:' == '00' %}hour{% else %}half{% endif %}">
+      <td class="time">{% if row.label|slice:'-2:' == '00' %}{{ row.label }}{% endif %}</td>
+      {% for cell in row.cells %}{% if not cell.covered %}
         {% if cell.state == "free" %}
-          <td class="free"><a href="{% url 'bookings:new' %}?resource={{ resource.pk }}&date={{ cell.start|date:'Y-m-d' }}&start={{ cell.start|date:'H:i' }}" title="Đặt từ {{ cell.start|date:'H:i' }}">Đặt</a></td>
+          <td class="slot slot--free{% if cell.day == today %} is-today{% endif %}"><a href="{% url 'bookings:new' %}?resource={{ resource.pk }}&date={{ cell.start|date:'Y-m-d' }}&start={{ cell.start|date:'H:i' }}" title="Đặt từ {{ cell.start|date:'H:i' }}">{{ cell.start|date:'H:i' }}</a></td>
         {% elif cell.state == "booked" or cell.state == "mine" %}
-          <td class="{{ cell.state }}">{% if cell.show_label %}{% if cell.state == "mine" %}Của bạn · {% endif %}{{ cell.booking.get_status_display }}{% endif %}</td>
+          <td class="slot slot--{{ cell.state }} slot--{{ cell.booking.status|lower }}" rowspan="{{ cell.rowspan }}">
+            {% if cell.show_label %}<span class="block__what">{% if cell.state == "mine" %}Của bạn · {% endif %}{{ cell.booking.get_status_display }}</span>
+            <span class="block__time">{{ cell.booking.start_at|date:"H:i" }}–{{ cell.booking.end_at|date:"H:i" }}</span>{% endif %}
+          </td>
         {% else %}
-          <td class="{{ cell.state }}"></td>
+          <td class="slot slot--{{ cell.state }}{% if cell.day == today %} is-today{% endif %}"></td>
         {% endif %}
-      {% endfor %}
+      {% endif %}{% endfor %}
     </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
-<p class="card">Tài nguyên này chưa được khai báo giờ mở cửa nên chưa đặt được. Hãy liên hệ quản trị viên.</p>
+<div class="panel empty">
+  <h2>Tài nguyên này chưa được khai báo giờ mở cửa</h2>
+  <p>Chưa có giờ mở cửa nên chưa đặt được. Hãy liên hệ quản trị viên để bổ sung.</p>
+</div>
 {% endif %}
 {% endblock %}

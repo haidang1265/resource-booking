@@ -45,3 +45,33 @@ class OpeningHoursTests(TestCase):
         OpeningHours.objects.create(resource=self.room, weekday=2, open_time=time(8), close_time=time(12))
         with self.assertRaises(IntegrityError), transaction.atomic():
             OpeningHours.objects.create(resource=self.room, weekday=2, open_time=time(13), close_time=time(17))
+
+
+class HoursSummaryTests(TestCase):
+    def setUp(self):
+        self.room = Resource.objects.create(name="Phòng họp A")
+
+    def add(self, weekday, opens=time(8), closes=time(18)):
+        OpeningHours.objects.create(resource=self.room, weekday=weekday, open_time=opens, close_time=closes)
+
+    def test_no_hours_gives_empty_list(self):
+        self.assertEqual(self.room.hours_summary(), [])
+
+    def test_consecutive_days_with_same_hours_are_merged(self):
+        for weekday in range(5):
+            self.add(weekday)
+        self.assertEqual(self.room.hours_summary(), ["Thứ Hai – Thứ Sáu: 08:00–18:00"])
+
+    def test_single_day_has_no_range(self):
+        self.add(5, time(8), time(12))
+        self.assertEqual(self.room.hours_summary(), ["Thứ Bảy: 08:00–12:00"])
+
+    def test_different_hours_or_gaps_make_separate_lines(self):
+        self.add(0)
+        self.add(1)
+        self.add(2, time(13), time(17))
+        self.add(4)
+        self.assertEqual(
+            self.room.hours_summary(),
+            ["Thứ Hai – Thứ Ba: 08:00–18:00", "Thứ Tư: 13:00–17:00", "Thứ Sáu: 08:00–18:00"],
+        )

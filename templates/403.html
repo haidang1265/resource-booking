@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Không có quyền · Đặt lịch tài nguyên{% endblock %}
+{% block main_class %} page--narrow{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>Bạn không có quyền thực hiện thao tác này</h1>
+<div class="panel empty">
+  <h1 style="font-size:1.4rem;margin-bottom:.5rem">Bạn không có quyền thực hiện thao tác này</h1>
   <p>Vai trò hiện tại của bạn không được phép truy cập trang này. Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ quản trị viên.</p>
-  <p><a href="{% url 'accounts:home' %}">Về trang chủ</a></p>
+  <a class="btn" href="{% url 'accounts:home' %}">Về trang chủ</a>
 </div>
 {% endblock %}

@@ -2,6 +2,7 @@
 
 import datetime as dt
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
@@ -35,7 +36,7 @@ def _parse_date(value, default: dt.date) -> dt.date:
 @login_required
 def calendar_view(request, pk):
     """Lịch tuần của một tài nguyên (US-03)."""
-    resource = get_object_or_404(Resource, pk=pk, is_active=True)
+    resource = get_object_or_404(Resource.objects.prefetch_related("opening_hours"), pk=pk, is_active=True)
     now = timezone.now()
     today = timezone.localdate(now)
     monday = monday_of(_parse_date(request.GET.get("week"), today))
@@ -52,8 +53,24 @@ def calendar_view(request, pk):
             "next_week": monday + dt.timedelta(days=7),
             "this_week": monday_of(today),
             "is_current_week": monday == monday_of(today),
+            "today": today,
         },
     )
+
+
+def _booking_rules() -> list[str]:
+    """Các giới hạn đặt lịch, lấy từ cấu hình để form và quy tắc luôn khớp nhau."""
+
+    def span(minutes: int) -> str:
+        hours, rest = divmod(minutes, 60)
+        return f"{hours} giờ" if rest == 0 else (f"{hours} giờ {rest} phút" if hours else f"{rest} phút")
+
+    return [
+        f"Mỗi lượt đặt dài từ {span(settings.BOOKING_MIN_MINUTES)} đến {span(settings.BOOKING_MAX_MINUTES)}.",
+        f"Giờ bắt đầu và kết thúc theo bước {settings.BOOKING_STEP_MINUTES} phút.",
+        f"Đặt trước tối đa {settings.BOOKING_MAX_ADVANCE_DAYS} ngày.",
+        f"Mỗi người giữ tối đa {settings.BOOKING_MAX_ACTIVE_PER_USER} lượt còn hiệu lực cùng lúc.",
+    ]
 
 
 def _initial_from_query(request) -> dict:
@@ -74,7 +91,9 @@ def new_booking(request):
     raw_pk = request.POST.get("resource") or request.GET.get("resource") or ""
     if not raw_pk.isdigit():
         return redirect("resources:list")
-    resource = get_object_or_404(Resource, pk=int(raw_pk), is_active=True)
+    resource = get_object_or_404(
+        Resource.objects.prefetch_related("opening_hours"), pk=int(raw_pk), is_active=True
+    )
 
     if request.method == "POST":
         form = BookingForm(request.POST)
@@ -95,7 +114,7 @@ def new_booking(request):
     else:
         form = BookingForm(initial=_initial_from_query(request))
 
-    return render(request, "bookings/form.html", {"form": form, "resource": resource})
+    return render(request, "bookings/form.html", {"form": form, "resource": resource, "rules": _booking_rules()})
 
 
 @login_required

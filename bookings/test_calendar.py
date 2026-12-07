@@ -104,6 +104,31 @@ class CalendarGridTests(TestCase):
         )
         self.assertEqual(self.cell(self.grid(), "09:00", 0).state, "free")
 
+    def test_one_booking_is_one_merged_block(self):
+        Booking.objects.create(
+            resource=self.room, user=self.other, start_at=at(9), end_at=at(10, 30), status=Booking.Status.APPROVED
+        )
+        grid = self.grid()
+        first = self.cell(grid, "09:00", 0)
+        self.assertEqual((first.rowspan, first.covered), (3, False))
+        self.assertEqual([self.cell(grid, t, 0).covered for t in ("09:30", "10:00")], [True, True])
+        self.assertEqual(self.cell(grid, "10:30", 0).state, "free")
+        self.assertEqual(self.cell(grid, "09:00", 1).rowspan, 1)  # ngày khác không bị ảnh hưởng
+
+    def test_back_to_back_bookings_stay_separate_blocks(self):
+        for start, end in ((at(9), at(10)), (at(10), at(11))):
+            Booking.objects.create(
+                resource=self.room, user=self.other, start_at=start, end_at=end, status=Booking.Status.APPROVED
+            )
+        grid = self.grid()
+        self.assertEqual((self.cell(grid, "09:00", 0).rowspan, self.cell(grid, "10:00", 0).rowspan), (2, 2))
+        self.assertFalse(self.cell(grid, "10:00", 0).covered)
+
+    def test_every_cell_knows_its_day(self):
+        grid = self.grid()
+        for row in grid.rows:
+            self.assertEqual([cell.day for cell in row.cells], grid.days)
+
     def test_different_hours_per_weekday_close_the_slots_outside_each_day(self):
         room = Resource.objects.create(name="Giờ khác nhau")
         from datetime import time

@@ -1,28 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Đặt {{ resource.name }} · Đặt lịch tài nguyên{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>Đặt {{ resource.name }}</h1>
-  <p class="muted">
-    {% if resource.requires_approval %}Lượt đặt sẽ chờ người duyệt xác nhận.{% else %}Tài nguyên này tự duyệt: đặt xong là có chỗ.{% endif %}
-  </p>
-  <form method="post">
+<div class="page__head">
+  <div>
+    <h1>Đặt {{ resource.name }}</h1>
+    <p class="muted">{% if resource.requires_approval %}Lượt đặt sẽ chờ người duyệt xác nhận.{% else %}Tài nguyên này tự duyệt: đặt xong là có chỗ.{% endif %}</p>
+  </div>
+</div>
+<div class="split">
+  <form method="post" class="panel">
     {% csrf_token %}
     <input type="hidden" name="resource" value="{{ resource.pk }}">
     {% if form.non_field_errors %}
-      <div class="errors" role="alert">
+      <div class="alert" role="alert">
         {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
       </div>
     {% endif %}
-    {% for field in form %}
-      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-      {{ field }}
-      {% for error in field.errors %}<p class="errors">{{ error }}</p>{% endfor %}
-    {% endfor %}
-    <p>
-      <button type="submit">Đặt lịch</button>
-      <a href="{% url 'resources:calendar' resource.pk %}">Quay lại lịch</a>
-    </p>
+    {% include "partials/field.html" with field=form.date %}
+    <div class="field-row">
+      {% include "partials/field.html" with field=form.start_time %}
+      {% include "partials/field.html" with field=form.end_time %}
+    </div>
+    {% include "partials/field.html" with field=form.purpose %}
+    <div class="actions">
+      <button type="submit" class="btn btn--primary">Đặt lịch</button>
+      <a class="btn" href="{% url 'resources:calendar' resource.pk %}">Quay lại lịch</a>
+    </div>
   </form>
+
+  <aside class="panel" aria-label="Quy định đặt lịch">
+    <h2>Trước khi đặt</h2>
+    <ul class="facts">
+      <li><strong>Giờ mở cửa</strong>{% for line in resource.hours_summary %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% empty %}Chưa khai báo{% endfor %}</li>
+      {% for rule in rules %}<li>{{ rule }}</li>{% endfor %}
+    </ul>
+  </aside>
 </div>
 {% endblock %}

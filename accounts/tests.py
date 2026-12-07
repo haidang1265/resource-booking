@@ -133,3 +133,44 @@ class SeedUsersTests(TestCase):
     def test_requires_password_when_debug_is_off(self):
         with self.assertRaises(CommandError):
             self.run_seed()
+
+
+class HomePageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user("nv", password="x-thu-nghiem-1", first_name="Nhân viên", last_name="Một")
+        cls.approver = User.objects.create_user("duyet", password="x-thu-nghiem-1", role=User.Role.APPROVER)
+
+    def test_empty_state_points_to_resources(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("accounts:home"))
+        self.assertContains(response, "Xin chào, Nhân viên Một")
+        self.assertContains(response, "Bạn chưa có lượt đặt nào sắp tới")
+        self.assertIsNone(response.context["next_booking"])
+
+    def test_shows_next_upcoming_booking_only_of_this_user(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from bookings.models import Booking
+        from resources.models import Resource
+
+        room = Resource.objects.create(name="Phòng họp A")
+        now = timezone.now()
+        Booking.objects.create(resource=room, user=self.approver, start_at=now + timedelta(hours=1), end_at=now + timedelta(hours=2), status="APPROVED")
+        later = Booking.objects.create(resource=room, user=self.user, start_at=now + timedelta(days=2), end_at=now + timedelta(days=2, hours=1), status="PENDING")
+        sooner = Booking.objects.create(resource=room, user=self.user, start_at=now + timedelta(days=1), end_at=now + timedelta(days=1, hours=1), status="APPROVED")
+        Booking.objects.create(resource=room, user=self.user, start_at=now + timedelta(hours=3), end_at=now + timedelta(hours=4), status="CANCELLED")
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("accounts:home"))
+        self.assertEqual(response.context["next_booking"], sooner)
+        self.assertNotEqual(response.context["next_booking"], later)
+
+    def test_pending_count_only_for_approvers(self):
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get(reverse("accounts:home")), reverse("bookings:pending"))
+        self.client.force_login(self.approver)
+        response = self.client.get(reverse("accounts:home"))
+        self.assertContains(response, reverse("bookings:pending"))
+        self.assertEqual(response.context["pending_count"], 0)

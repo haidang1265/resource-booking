@@ -1,26 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Tài nguyên · Đặt lịch tài nguyên{% endblock %}
 {% block content %}
-<h1>Tài nguyên</h1>
-{% if resources %}
-<table>
-  <thead>
-    <tr><th>Tên</th><th>Loại</th><th>Sức chứa</th><th>Vị trí</th><th>Duyệt</th><th></th></tr>
-  </thead>
-  <tbody>
-  {% for resource in resources %}
-    <tr>
-      <td>{{ resource.name }}</td>
-      <td>{{ resource.get_type_display }}</td>
-      <td>{{ resource.capacity|default:"–" }}</td>
-      <td>{{ resource.location|default:"–" }}</td>
-      <td>{% if resource.requires_approval %}Cần duyệt{% else %}Tự duyệt{% endif %}</td>
-      <td><a href="{% url 'resources:calendar' resource.pk %}">Xem lịch và đặt</a></td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p class="card">Chưa có tài nguyên nào. Quản trị viên có thể thêm tài nguyên tại trang quản trị.</p>
-{% endif %}
+<div class="page__head">
+  <div>
+    <h1>Tài nguyên</h1>
+    <p class="muted">Chọn một tài nguyên để xem lịch tuần và đặt chỗ.</p>
+  </div>
+</div>
+{% for group in groups %}
+<section class="group">
+  <h2>{{ group.label }}</h2>
+  <div class="res-grid">
+    {% for resource in group.items %}
+    <a class="res-card" href="{% url 'resources:calendar' resource.pk %}">
+      <div class="res-card__top">
+        <span class="res-card__icon">{% include "partials/type_icon.html" with type=resource.type %}</span>
+        <h3>{{ resource.name }}</h3>
+      </div>
+      <dl>
+        {% if resource.capacity %}<dt>Sức chứa</dt><dd>{{ resource.capacity }} chỗ</dd>{% endif %}
+        {% if resource.location %}<dt>Vị trí</dt><dd>{{ resource.location }}</dd>{% endif %}
+        <dt>Giờ mở cửa</dt>
+        <dd>{% for line in resource.hours_summary %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">Chưa khai báo</span>{% endfor %}</dd>
+      </dl>
+      <div class="res-card__foot">
+        <span class="tag{% if not resource.requires_approval %} tag--auto{% endif %}">{% if resource.requires_approval %}Cần duyệt{% else %}Tự duyệt{% endif %}</span>
+        <span>Xem lịch và đặt</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% empty %}
+<div class="panel empty">
+  <h2>Chưa có tài nguyên nào để đặt</h2>
+  <p>Quản trị viên cần thêm tài nguyên và giờ mở cửa ở trang quản trị trước.</p>
+  {% if user.is_system_admin %}<a class="btn btn--primary" href="{% url 'admin:resources_resource_add' %}">Thêm tài nguyên</a>{% endif %}
+</div>
+{% endfor %}
 {% endblock %}

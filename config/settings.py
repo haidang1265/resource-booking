@@ -158,5 +158,6 @@ BOOKING_MAX_ACTIVE_PER_USER = 5  # BR-07: số lượt đang hoạt động tố
 # Tệp tĩnh
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]  # app.css và font nhúng
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

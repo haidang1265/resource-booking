@@ -26,6 +26,9 @@ class Cell:
     start: datetime | None = None
     booking: Booking | None = None
     show_label: bool = False  # chỉ ghi nhãn ở ô đầu tiên của một lượt đặt
+    rowspan: int = 1  # số ô liền nhau của cùng một lượt đặt, để vẽ thành một khối
+    covered: bool = False  # ô nằm trong khối của ô phía trên, không vẽ riêng
+    day: date | None = None
 
 
 @dataclass
@@ -87,7 +90,7 @@ def build_week(resource, any_day: date, now: datetime, user) -> WeekGrid:
                 or minute < _minutes(day_hours.open_time)
                 or minute + SLOT_MINUTES > _minutes(day_hours.close_time)
             ):
-                cells.append(Cell("closed"))
+                cells.append(Cell("closed", day=day))
                 continue
 
             slot_start = datetime.combine(day, slot_time).replace(tzinfo=tz)
@@ -95,11 +98,27 @@ def build_week(resource, any_day: date, now: datetime, user) -> WeekGrid:
             booking = next((b for b in bookings if b.start_at < slot_end and b.end_at > slot_start), None)
             if booking is not None:
                 state = "mine" if booking.user_id == user.id else "booked"
-                cells.append(Cell(state, slot_start, booking, show_label=booking.start_at > slot_start - slot))
+                cells.append(
+                    Cell(state, slot_start, booking, show_label=booking.start_at > slot_start - slot, day=day)
+                )
             elif slot_end <= now:
-                cells.append(Cell("past", slot_start))
+                cells.append(Cell("past", slot_start, day=day))
             else:
-                cells.append(Cell("free", slot_start))
+                cells.append(Cell("free", slot_start, day=day))
         rows.append(Row(label=f"{minute // 60:02d}:{minute % 60:02d}", cells=cells))
 
+    _merge_runs(rows, len(days))
     return WeekGrid(days=days, rows=rows)
+
+
+def _merge_runs(rows: list[Row], columns: int) -> None:
+    """Gộp các ô liền nhau của cùng một lượt đặt: ô đầu giữ rowspan, các ô sau đánh dấu covered."""
+    for column in range(columns):
+        anchor = None
+        for row in rows:
+            cell = row.cells[column]
+            if cell.booking is not None and anchor is not None and anchor.booking.pk == cell.booking.pk:
+                anchor.rowspan += 1
+                cell.covered = True
+            else:
+                anchor = cell if cell.booking is not None else None

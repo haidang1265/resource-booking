@@ -37,6 +37,21 @@ class Resource(models.Model):
     def __str__(self) -> str:
         return self.name
 
+    def hours_summary(self) -> list[str]:
+        """Giờ mở cửa dạng ngắn, gộp các ngày liền nhau có cùng giờ: 'Thứ Hai – Thứ Sáu: 08:00–18:00'."""
+        groups: list[list] = []  # [thứ đầu, thứ cuối, giờ mở, giờ đóng]
+        for item in sorted(self.opening_hours.all(), key=lambda h: h.weekday):
+            last = groups[-1] if groups else None
+            if last and last[1] == item.weekday - 1 and last[2:] == [item.open_time, item.close_time]:
+                last[1] = item.weekday
+            else:
+                groups.append([item.weekday, item.weekday, item.open_time, item.close_time])
+        names = OpeningHours.Weekday
+        return [
+            f"{names(a).label}{'' if a == b else ' – ' + names(b).label}: {opens:%H:%M}–{closes:%H:%M}"
+            for a, b, opens, closes in groups
+        ]
+
 
 class OpeningHours(models.Model):
     """Giờ mở cửa của tài nguyên theo thứ trong tuần (BR-04). Mỗi thứ tối đa một khoảng giờ."""

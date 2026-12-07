@@ -89,7 +89,7 @@ class CalendarViewTests(ViewTestCase):
 
     def test_legend_names_every_cell_state(self):
         response = self.client.get(self.calendar_url())
-        for label in ("Trống", "Đã đặt", "Không mở cửa", "Đã qua"):
+        for label in ("Trống", "Của bạn", "Đã duyệt", "Chờ duyệt", "Không mở cửa", "Đã qua"):
             self.assertContains(response, label)
 
     def test_default_is_current_week_without_link_back_to_it(self):
@@ -104,7 +104,9 @@ class CalendarViewTests(ViewTestCase):
     def test_shows_booked_slots_without_naming_other_users(self):
         create_booking(self.other, self.room, at(9), at(10), now=NOW)
         response = self.client.get(self.calendar_url() + "?week=2026-12-14")
-        self.assertContains(response, "Chờ duyệt")
+        # Chú thích lịch đã có chữ "Chờ duyệt", nên kiểm khối của lượt đặt: có khoảng giờ và lớp trạng thái.
+        self.assertContains(response, "09:00–10:00")
+        self.assertContains(response, "slot--booked slot--pending")
         self.assertNotContains(response, "nv2")
         self.assertNotContains(response, "Của bạn ·")  # chú thích màu có chữ "Của bạn", nhãn trong ô thì có dấu ·
 
@@ -112,6 +114,7 @@ class CalendarViewTests(ViewTestCase):
         create_booking(self.user, self.room, at(9), at(10), now=NOW)
         response = self.client.get(self.calendar_url() + "?week=2026-12-14")
         self.assertContains(response, "Của bạn · Chờ duyệt")
+        self.assertContains(response, "slot--mine slot--pending")
 
     def test_unknown_or_inactive_resource_is_404(self):
         self.assertEqual(self.client.get(reverse("resources:calendar", args=[99999])).status_code, 404)
@@ -240,3 +243,67 @@ class MyBookingsTests(ViewTestCase):
     def test_empty_state_has_link_to_resources(self):
         response = self.client.get(reverse("bookings:mine"))
         self.assertContains(response, "chưa có lượt đặt nào sắp diễn ra")
+
+
+class ResourceListPageTests(ViewTestCase):
+    def test_groups_follow_room_equipment_vehicle_order_and_skip_empty_groups(self):
+        Resource.objects.create(name="Xe 7 chỗ", type=Resource.Type.VEHICLE)
+        Resource.objects.create(name="Máy chiếu", type=Resource.Type.EQUIPMENT)
+        groups = self.client.get(reverse("resources:list")).context["groups"]
+        self.assertEqual([g["label"] for g in groups], ["Phòng", "Thiết bị", "Xe"])
+        only_rooms = Resource.objects.exclude(type=Resource.Type.ROOM)
+        only_rooms.delete()
+        groups = self.client.get(reverse("resources:list")).context["groups"]
+        self.assertEqual([g["label"] for g in groups], ["Phòng"])
+
+    def test_card_shows_hours_and_approval_mode(self):
+        response = self.client.get(reverse("resources:list"))
+        self.assertContains(response, "Thứ Hai – Thứ Sáu: 08:00–18:00")
+        self.assertContains(response, "Cần duyệt")
+
+    def test_empty_list_offers_admin_a_way_to_add(self):
+        Resource.objects.all().delete()
+        self.assertContains(self.client.get(reverse("resources:list")), "Chưa có tài nguyên nào để đặt")
+        self.assertNotContains(self.client.get(reverse("resources:list")), "Thêm tài nguyên")
+        self.client.force_login(User.objects.create_user("qt", password="x-thu-nghiem-1", role=User.Role.ADMIN))
+        self.assertContains(self.client.get(reverse("resources:list")), "Thêm tài nguyên")
+
+
+class BookingFormSideInfoTests(ViewTestCase):
+    def test_form_lists_hours_and_limits_from_settings(self):
+        response = self.client.get(reverse("bookings:new") + f"?resource={self.room.pk}")
+        self.assertContains(response, "Thứ Hai – Thứ Sáu: 08:00–18:00")
+        self.assertContains(response, "từ 30 phút đến 4 giờ")
+        self.assertContains(response, "theo bước 15 phút")
+        self.assertContains(response, "tối đa 30 ngày")
+        self.assertContains(response, "tối đa 5 lượt")
+
+    def test_form_limits_follow_settings(self):
+        with self.settings(BOOKING_MAX_MINUTES=90, BOOKING_MAX_ADVANCE_DAYS=7):
+            response = self.client.get(reverse("bookings:new") + f"?resource={self.room.pk}")
+        self.assertContains(response, "từ 30 phút đến 1 giờ 30 phút")
+        self.assertContains(response, "tối đa 7 ngày")
+
+
+class PageChromeTests(ViewTestCase):
+    def test_current_page_is_marked_in_navigation(self):
+        for name, link_name in (("resources:list", "resources:list"), ("bookings:mine", "bookings:mine")):
+            html = self.client.get(reverse(name)).content.decode()
+            marked = f'href="{reverse(link_name)}" aria-current="page"'
+            self.assertIn(marked, html, name)
+        calendar = self.client.get(self.calendar_url()).content.decode()
+        self.assertIn(f'href="{reverse("resources:list")}" aria-current="page"', calendar)
+
+    def test_stylesheet_is_linked_and_served(self):
+        from django.contrib.staticfiles import finders
+
+        self.assertContains(self.client.get(reverse("resources:list")), "css/app.css")
+        self.assertIsNotNone(finders.find("css/app.css"))
+        self.assertIsNotNone(finders.find("fonts/be-vietnam-pro-vietnamese-600-normal.woff2"))
+
+    def test_flash_messages_carry_their_level(self):
+        response = self.post_booking(start="07:00", end="08:00")  # lỗi hiện trong form, không phải flash
+        self.assertEqual(response.status_code, 200)
+        ok = self.post_booking()
+        page = self.client.get(ok["Location"]).content.decode()
+        self.assertIn('class="flash flash--success"', page)

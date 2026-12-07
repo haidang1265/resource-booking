@@ -1,14 +1,42 @@
 {% extends "base.html" %}
+{% block title %}Trang chủ · Đặt lịch tài nguyên{% endblock %}
 {% block content %}
-<div class="card">
+<div class="hello">
   <h1>Xin chào, {{ user.get_full_name|default:user.username }}</h1>
-  <p>Vai trò của bạn: <strong>{{ user.get_role_display }}</strong>.</p>
-  <p><a href="{% url 'resources:list' %}">Xem tài nguyên và đặt lịch</a> · <a href="{% url 'bookings:mine' %}">Lượt đặt của tôi</a></p>
-  <ul>
-    <li>Xem lịch, đặt và hủy lượt đặt của bạn.</li>
-    {% if user.is_approver %}<li>Duyệt hoặc từ chối lượt đặt của tài nguyên bạn phụ trách.</li>{% endif %}
-    {% if user.is_system_admin %}<li>Quản lý tài nguyên, người dùng và xem nhật ký (trang <a href="{% url 'admin:index' %}">quản trị</a>).</li>{% endif %}
-  </ul>
-  <p class="muted">Duyệt, từ chối và hủy lượt đặt sẽ được bổ sung theo kế hoạch tuần 3.</p>
+  <span class="chip">{{ user.get_role_display }}</span>
+</div>
+
+<div class="panel">
+  {% if next_booking %}
+    <div class="next">
+      <div class="next__when">
+        <div class="next__day">{{ next_booking.start_at|date:"d" }}</div>
+        <div class="next__month">tháng {{ next_booking.start_at|date:"m" }}</div>
+      </div>
+      <div>
+        <h2>{{ next_booking.resource.name }}</h2>
+        <p class="muted" style="margin:0">{{ next_booking.start_at|date:"H:i" }}–{{ next_booking.end_at|date:"H:i" }}{% if next_booking.purpose %} · {{ next_booking.purpose }}{% endif %}</p>
+        <p style="margin:.4rem 0 0"><span class="badge badge--{{ next_booking.status|lower }}">{{ next_booking.get_status_display }}</span></p>
+      </div>
+      <a class="btn" href="{% url 'bookings:mine' %}">Xem lượt đặt của tôi</a>
+    </div>
+  {% else %}
+    <div class="empty" style="padding:1rem">
+      <h2>Bạn chưa có lượt đặt nào sắp tới</h2>
+      <p>Chọn một phòng, thiết bị hoặc xe, xem lịch trống rồi bấm vào khung giờ muốn đặt.</p>
+      <a class="btn btn--primary" href="{% url 'resources:list' %}">Chọn tài nguyên</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="shortcuts">
+  <a class="shortcut" href="{% url 'resources:list' %}"><strong>Tài nguyên</strong><span>Xem lịch tuần và đặt chỗ</span></a>
+  <a class="shortcut" href="{% url 'bookings:mine' %}"><strong>Lượt đặt của tôi</strong><span>Theo dõi trạng thái, hủy lượt chưa bắt đầu</span></a>
+  {% if user.is_approver %}
+    <a class="shortcut" href="{% url 'bookings:pending' %}"><strong>Chờ duyệt {% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}</strong><span>{% if pending_count %}{{ pending_count }} lượt đặt đang chờ bạn{% else %}Không có lượt nào đang chờ{% endif %}</span></a>
+  {% endif %}
+  {% if user.is_system_admin %}
+    <a class="shortcut" href="{% url 'admin:index' %}"><strong>Trang quản trị</strong><span>Tài nguyên, giờ mở cửa, người dùng</span></a>
+  {% endif %}
 </div>
 {% endblock %}

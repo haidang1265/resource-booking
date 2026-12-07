@@ -1,53 +1,71 @@
 {% extends "base.html" %}
 {% block title %}Lượt đặt của tôi · Đặt lịch tài nguyên{% endblock %}
 {% block content %}
-<h1>Lượt đặt của tôi</h1>
+<div class="page__head">
+  <div>
+    <h1>Lượt đặt của tôi</h1>
+    <p class="muted">Lượt chưa bắt đầu có thể hủy. Lượt bị từ chối hiển thị kèm lý do.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'resources:list' %}">Đặt thêm</a>
+</div>
 
-<h2>Sắp diễn ra</h2>
-{% if upcoming %}
-<table>
-  <thead><tr><th>Tài nguyên</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mục đích</th><th>Trạng thái</th><th></th></tr></thead>
-  <tbody>
-  {% for booking in upcoming %}
-    <tr>
-      <td>{{ booking.resource.name }}</td>
-      <td>{{ booking.start_at|date:"d/m/Y H:i" }}</td>
-      <td>{{ booking.end_at|date:"d/m/Y H:i" }}</td>
-      <td>{{ booking.purpose|default:"–" }}</td>
-      <td><span class="badge">{{ booking.get_status_display }}</span></td>
-      <td>
-        {% if booking.start_at > now %}
-        <form method="post" action="{% url 'bookings:cancel' booking.pk %}" class="inline">
-          {% csrf_token %}
-          <button type="submit">Hủy</button>
-        </form>
-        {% else %}<span class="muted">Đang diễn ra</span>{% endif %}
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p class="card">Bạn chưa có lượt đặt nào sắp diễn ra. <a href="{% url 'resources:list' %}">Đặt tài nguyên</a>.</p>
-{% endif %}
+<section>
+  <h2>Sắp diễn ra</h2>
+  {% if upcoming %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Tài nguyên</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mục đích</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>
+    {% for booking in upcoming %}
+      <tr>
+        <td data-label="Tài nguyên"><strong>{{ booking.resource.name }}</strong></td>
+        <td class="when" data-label="Bắt đầu">{{ booking.start_at|date:"d/m/Y H:i" }}</td>
+        <td class="when" data-label="Kết thúc">{{ booking.end_at|date:"d/m/Y H:i" }}</td>
+        <td data-label="Mục đích">{{ booking.purpose|default:"–" }}</td>
+        <td data-label="Trạng thái"><span class="badge badge--{{ booking.status|lower }}">{{ booking.get_status_display }}</span></td>
+        <td>
+          {% if booking.start_at > now %}
+          <form method="post" action="{% url 'bookings:cancel' booking.pk %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--danger btn--sm">Hủy</button>
+          </form>
+          {% else %}<span class="muted">Đang diễn ra</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="panel empty">
+    <h2>Bạn chưa có lượt đặt nào sắp diễn ra</h2>
+    <p>Chọn một tài nguyên, xem lịch trống và bấm vào khung giờ muốn đặt.</p>
+    <a class="btn btn--primary" href="{% url 'resources:list' %}">Đặt tài nguyên</a>
+  </div>
+  {% endif %}
+</section>
 
-<h2>Lịch sử</h2>
-{% if history %}
-<table>
-  <thead><tr><th>Tài nguyên</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mục đích</th><th>Trạng thái</th></tr></thead>
-  <tbody>
-  {% for booking in history %}
-    <tr>
-      <td>{{ booking.resource.name }}</td>
-      <td>{{ booking.start_at|date:"d/m/Y H:i" }}</td>
-      <td>{{ booking.end_at|date:"d/m/Y H:i" }}</td>
-      <td>{{ booking.purpose|default:"–" }}</td>
-      <td><span class="badge">{{ booking.get_status_display }}</span>{% if booking.decision_reason %}<br><small>{{ booking.decision_reason }}</small>{% endif %}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p class="muted">Chưa có lịch sử.</p>
-{% endif %}
+<section>
+  <h2>Lịch sử</h2>
+  {% if history %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Tài nguyên</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mục đích</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+    {% for booking in history %}
+      <tr>
+        <td data-label="Tài nguyên"><strong>{{ booking.resource.name }}</strong></td>
+        <td class="when" data-label="Bắt đầu">{{ booking.start_at|date:"d/m/Y H:i" }}</td>
+        <td class="when" data-label="Kết thúc">{{ booking.end_at|date:"d/m/Y H:i" }}</td>
+        <td data-label="Mục đích">{{ booking.purpose|default:"–" }}</td>
+        <td data-label="Trạng thái"><span class="badge badge--{{ booking.status|lower }}">{{ booking.get_status_display }}</span>{% if booking.decision_reason %}<span class="reason">{{ booking.decision_reason }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Chưa có lịch sử.</p>
+  {% endif %}
+</section>
 {% endblock %}

@@ -1,19 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Đăng nhập · Đặt lịch tài nguyên{% endblock %}
+{% block main_class %} page--narrow{% endblock %}
 {% block content %}
-<div class="card">
+<div class="auth">
+  <div class="brand-mark">{% include "partials/brand_mark.svg.html" %}</div>
   <h1>Đăng nhập</h1>
-  <form method="post">
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-      <p class="errors">Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng thử lại.</p>
-    {% endif %}
-    <label for="{{ form.username.id_for_label }}">Tên đăng nhập</label>
-    {{ form.username }}
-    <label for="{{ form.password.id_for_label }}">Mật khẩu</label>
-    {{ form.password }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <p><button type="submit">Đăng nhập</button></p>
-  </form>
+  <p class="muted">Dùng tài khoản của đơn vị để xem lịch và đặt phòng họp, thiết bị, xe.</p>
+  <div class="panel">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert" role="alert"><p>Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng thử lại.</p></div>
+      {% endif %}
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">Tên đăng nhập</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">Mật khẩu</label>
+        {{ form.password }}
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn--primary" style="width:100%">Đăng nhập</button>
+    </form>
+  </div>
 </div>
 {% endblock %}
