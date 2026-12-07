@@ -144,6 +144,11 @@ EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "25"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "dat-lich@example.invalid")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "false").lower() == "true"
+# Máy chủ SMTP treo không được giữ yêu cầu duyệt quá lâu (email gửi ngay trong yêu cầu, xem ADR-12).
+EMAIL_TIMEOUT = 10
+# Địa chỉ gốc của hệ thống, dùng làm liên kết trong email.
+SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
 
 
 # Quy tắc đặt lịch (docs/PROJECT.md, mục 7). Đổi giá trị ở đây, không sửa trong mã nghiệp vụ.

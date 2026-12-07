@@ -5,6 +5,7 @@ BookingRuleError với `code` để kiểm thử và `message` tiếng Việt ch
 """
 
 from datetime import datetime, timedelta
+from functools import partial
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
@@ -14,6 +15,7 @@ from django.utils import timezone
 from accounts.models import User
 from resources.models import Resource
 
+from . import notifications
 from .models import AuditLog, Booking
 
 # Mã lỗi
@@ -265,6 +267,11 @@ def _move(booking: Booking, new_status: str, actor: User, now: datetime, reason:
     return booking
 
 
+def _notify_after_commit(booking: Booking) -> None:
+    """Hẹn gửi email kết quả cho người đặt sau khi giao dịch commit; nếu hoàn tác thì không gửi gì (FR-08)."""
+    transaction.on_commit(partial(notifications.send_decision_email, booking.pk))
+
+
 def approve_booking(actor: User, booking_id: int, now: datetime | None = None) -> Booking:
     """Duyệt một lượt chờ duyệt. Không ai được tự duyệt lượt của chính mình."""
     now = now or timezone.now()
@@ -277,7 +284,9 @@ def approve_booking(actor: User, booking_id: int, now: datetime | None = None) -
         # Kiểm trạng thái trước để người nhận lỗi biết lượt đã được xử lý rồi.
         if (booking.status, _S.APPROVED) in ALLOWED_TRANSITIONS and booking.start_at <= now:
             raise BookingRuleError(TOO_LATE, "Lượt đặt này đã quá giờ bắt đầu nên không thể duyệt nữa.")
-        return _move(booking, _S.APPROVED, actor, now)
+        _move(booking, _S.APPROVED, actor, now)
+        _notify_after_commit(booking)
+        return booking
 
 
 def reject_booking(actor: User, booking_id: int, reason: str, now: datetime | None = None) -> Booking:
@@ -292,7 +301,9 @@ def reject_booking(actor: User, booking_id: int, reason: str, now: datetime | No
             return _move(booking, _S.REJECTED, actor, now)  # ném INVALID_TRANSITION
         if not reason:
             raise BookingRuleError(REASON_REQUIRED, "Hãy nhập lý do từ chối để người đặt biết.")
-        return _move(booking, _S.REJECTED, actor, now, reason)
+        _move(booking, _S.REJECTED, actor, now, reason)
+        _notify_after_commit(booking)
+        return booking
 
 
 def cancel_booking(actor: User, booking_id: int, reason: str = "", now: datetime | None = None) -> Booking:
