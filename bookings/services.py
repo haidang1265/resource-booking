@@ -14,7 +14,7 @@ from django.utils import timezone
 from accounts.models import User
 from resources.models import Resource
 
-from .models import Booking
+from .models import AuditLog, Booking
 
 # Mã lỗi
 NOT_AWARE = "NOT_AWARE"
@@ -188,9 +188,11 @@ def _insert_booking(user, resource, start, end, purpose, now) -> Booking:
                 )
 
             status = Booking.Status.PENDING if resource.requires_approval else Booking.Status.APPROVED  # BR-11
-            return Booking.objects.create(
+            booking = Booking.objects.create(
                 resource=resource, user=user, start_at=start, end_at=end, purpose=purpose, status=status
             )
+            _log(booking, "", status, user, now)  # BR-14
+            return booking
     except IntegrityError:
         # Có người ghi chen vào giữa lúc kiểm tra và lúc ghi.
         raise _overlap_error(_find_conflict(resource, start, end)) from None
@@ -239,6 +241,13 @@ def _lock(booking_id: int) -> Booking:
     return Booking.objects.select_for_update(of=("self",)).select_related("resource").get(pk=booking_id)
 
 
+def _log(booking: Booking, old_status: str, new_status: str, actor: User, now: datetime, reason: str = "") -> None:
+    """Ghi nhật ký (BR-14). Luôn gọi trong cùng giao dịch với thay đổi trạng thái."""
+    AuditLog.objects.create(
+        booking=booking, actor=actor, from_status=old_status, to_status=new_status, reason=reason, at=now
+    )
+
+
 def _move(booking: Booking, new_status: str, actor: User, now: datetime, reason: str = "") -> Booking:
     if (booking.status, new_status) not in ALLOWED_TRANSITIONS:
         raise BookingRuleError(
@@ -246,11 +255,13 @@ def _move(booking: Booking, new_status: str, actor: User, now: datetime, reason:
             f"Lượt đặt này đang ở trạng thái '{Booking.Status(booking.status).label}' "
             f"nên không thể {_VERB[new_status]}.",
         )
+    old_status = booking.status
     booking.status = new_status
     booking.decided_by = actor
     booking.decided_at = now
     booking.decision_reason = reason
     booking.save(update_fields=["status", "decided_by", "decided_at", "decision_reason", "updated_at"])
+    _log(booking, old_status, new_status, actor, now, reason)  # BR-14
     return booking
 
 

@@ -12,7 +12,7 @@ from accounts.models import User
 from resources.models import Resource
 
 from . import services
-from .models import Booking
+from .models import AuditLog, Booking
 from .services import (
     ALLOWED_TRANSITIONS,
     BookingRuleError,
@@ -364,6 +364,7 @@ class ConcurrentCreateByDifferentUsersTests(TransactionTestCase):
         add_weekday_hours(room)
         users = [User.objects.create_user(f"u{i}", password="x-thu-nghiem-1") for i in range(self.THREADS)]
         for round_number in range(self.ROUNDS):
+            AuditLog.objects.all().delete()  # nhật ký giữ khóa ngoại tới lượt đặt
             Booking.objects.all().delete()
             barrier = threading.Barrier(self.THREADS)
 
@@ -383,6 +384,7 @@ class ConcurrentCreateByDifferentUsersTests(TransactionTestCase):
             self.assertEqual(outcomes.count("ok"), 1, (round_number, outcomes))
             self.assertEqual(outcomes.count(services.OVERLAP), self.THREADS - 1, (round_number, outcomes))
             self.assertEqual(Booking.objects.count(), 1)
+            self.assertEqual(AuditLog.objects.count(), 1, round_number)  # người thua không để lại nhật ký
 
     def test_booking_waits_while_the_resource_row_is_locked(self):
         """Khóa dòng tài nguyên là thứ giữ cho các lượt đặt cùng tài nguyên xếp hàng thay vì va nhau ở CSDL."""

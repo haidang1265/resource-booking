@@ -10,12 +10,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from accounts.permissions import approver_required
+from django.core.paginator import Paginator
+
+from accounts.permissions import admin_required, approver_required
 from resources.models import Resource
 
 from .calendar import build_week, monday_of
 from .forms import BookingForm
-from .models import Booking
+from .models import AuditLog, Booking
 from .services import (
     BookingRuleError,
     approve_booking,
@@ -186,3 +188,14 @@ def reject(request, pk):
         "bookings:pending",
         pk,
     )
+
+
+@admin_required
+def audit_log(request):
+    """Nhật ký thay đổi trạng thái, mới nhất trước. Chỉ quản trị xem được (BR-14)."""
+    logs = AuditLog.objects.select_related("booking__resource", "actor")
+    status = request.GET.get("status", "")
+    if status in Booking.Status.values:
+        logs = logs.filter(to_status=status)
+    page = Paginator(logs, 25).get_page(request.GET.get("page"))
+    return render(request, "bookings/audit.html", {"page": page, "status": status, "statuses": Booking.Status})

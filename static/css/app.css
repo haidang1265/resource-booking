@@ -282,3 +282,8 @@ table.cal { width: 100%; min-width: 48rem; border-collapse: separate; border-spa
   .inline { flex-wrap: wrap; }
 }
 @media (max-width: 30rem) { .field-row { grid-template-columns: 1fr; } }
+
+/* Nhật ký thao tác */
+.filter { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.filter select { padding: .4rem .6rem; font-size: .9rem; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }

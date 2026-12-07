@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký · Đặt lịch tài nguyên{% endblock %}
+{% block main_class %} page--wide{% endblock %}
+{% block content %}
+<div class="page__head">
+  <div>
+    <h1>Nhật ký thao tác</h1>
+    <p class="muted">Mọi lần tạo, duyệt, từ chối và hủy lượt đặt, mới nhất trước. Nhật ký chỉ được thêm, không sửa.</p>
+  </div>
+  <form method="get" class="filter">
+    <label for="status" class="muted">Kết quả</label>
+    <select name="status" id="status" onchange="this.form.submit()">
+      <option value="">Tất cả</option>
+      {% for value, label in statuses.choices %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit" class="btn btn--sm">Lọc</button></noscript>
+  </form>
+</div>
+{% if page.object_list %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Thời điểm</th><th>Thao tác</th><th>Người thực hiện</th><th>Lượt đặt</th><th>Kết quả</th></tr></thead>
+  <tbody>
+  {% for log in page %}
+    <tr>
+      <td class="when" data-label="Thời điểm">{{ log.at|date:"d/m/Y H:i" }}</td>
+      <td data-label="Thao tác"><strong>{{ log.action_label }}</strong>{% if log.reason %}<span class="reason">{{ log.reason }}</span>{% endif %}</td>
+      <td data-label="Người thực hiện">{% if log.actor %}{{ log.actor.get_full_name|default:log.actor.get_username }}{% else %}(đã xóa){% endif %}</td>
+      <td data-label="Lượt đặt">{{ log.booking.resource.name }}, {{ log.booking.start_at|date:"d/m H:i" }}–{{ log.booking.end_at|date:"H:i" }}</td>
+      <td data-label="Kết quả"><span class="badge badge--{{ log.to_status|lower }}">{{ log.get_to_status_display }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="Phân trang">
+  {% if page.has_previous %}<a class="btn btn--sm" href="?page={{ page.previous_page_number }}{% if status %}&status={{ status }}{% endif %}">Trang trước</a>{% endif %}
+  <span class="muted">Trang {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn--sm" href="?page={{ page.next_page_number }}{% if status %}&status={{ status }}{% endif %}">Trang sau</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty"><p>Chưa có thao tác nào{% if status %} với kết quả này{% endif %}.</p></div>
+{% endif %}
+{% endblock %}
