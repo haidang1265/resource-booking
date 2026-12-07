@@ -16,7 +16,7 @@ Ngày lập: 06/12/2026. Mức khả năng (K) và tác động (T): Thấp, V�
 | R-10 | Không triển khai được lên máy chủ miễn phí hoặc bị giới hạn | Vừa | Vừa | Gói miễn phí không hỗ trợ PostgreSQL phù hợp | Chuẩn bị hướng dẫn chạy cục bộ và video quay sẵn; kiểm tra điều kiện gói miễn phí hiện hành vào tuần 3 | Chưa xảy ra |
 | R-11 | Lộ bí mật hoặc dữ liệu thật trong repo | Thấp | Cao | Có `.env`, khóa, dữ liệu thật trong commit | `.gitignore`, `.env.example`, dữ liệu mẫu giả; rà soát repo trước khi gắn tag chốt | Chưa xảy ra |
 | R-12 | Khó tìm người dùng thử để lấy phản hồi | Vừa | Vừa | Tuần 3 chưa có ai thử | Nhờ sớm từ tuần 2; nếu không có đủ người, ghi trung thực và dùng ca sử dụng tự đánh giá | Chưa xảy ra |
-| R-13 | Mới kiểm chứng trên Linux với PostgreSQL 16, chưa chạy trên máy Windows của chủ dự án | Vừa | Vừa | `migrate` hoặc test báo lỗi trên máy thật (quyền `btree_gist`, đường dẫn, phiên bản Python) | Chạy README từng bước trên máy thật ngay khi cài xong (W1-06), ghi kết quả; sửa tài liệu nếu lệch | Đang theo dõi |
+| R-13 | Mới kiểm chứng trên Linux với PostgreSQL 16, chưa chạy trên máy Windows của chủ dự án | Vừa | Vừa | `migrate` hoặc test báo lỗi trên máy thật (quyền `btree_gist`, đường dẫn, phiên bản Python) | Chạy README từng bước trên máy thật ngay khi cài xong (W1-06), ghi kết quả; sửa tài liệu nếu lệch | Giảm thiểu một phần: 07/12/2026 chủ dự án cài PostgreSQL 19 trên Windows, chạy `python manage.py test` được 170 test đạt. Chưa ghi nhận kết quả `migrate`, `seed` và chạy thử trên trình duyệt |
 
 ## Nhật ký thay đổi
 
@@ -24,3 +24,4 @@ Ngày lập: 06/12/2026. Mức khả năng (K) và tác động (T): Thấp, V�
 |---|---|
 | 06/12/2026 | Lập sổ rủi ro bản 0.1; R-07 đang xảy ra |
 | 07/12/2026 | R-07 đã xử lý; R-02 giảm thiểu ở tầng cơ sở dữ liệu; thêm R-13 |
+| 07/12/2026 | R-13: test chạy đạt trên máy Windows của chủ dự án (PostgreSQL 19); phần còn lại chờ chạy thử trên trình duyệt |

@@ -26,7 +26,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W1-03 | Kế hoạch, rủi ro, quy ước Git (`PLAN.md`, `RISKS.md`) | 5, 6 | 2 | W1-02 | Xong (bản 0.1) |
 | W1-04 | Thiết kế kiến trúc, dữ liệu, giao diện, API (`ARCHITECTURE.md`) | 4 | 3 | W1-02 | Xong (bản 0.1) |
 | W1-05 | Khởi tạo repo và khung Django | 6, 7 | 2 | W1-04 | Xong (06/12/2026, mới chạy `manage.py check`) |
-| W1-06 | Cài môi trường trên máy cá nhân (Python, PostgreSQL, VS Code), chạy được khung | 7 | 2 | W1-05 | Chưa |
+| W1-06 | Cài môi trường trên máy cá nhân (Python, PostgreSQL, VS Code), chạy được khung | 7 | 2 | W1-05 | Xong một phần (07/12/2026: cài xong, test 170 đạt trên Windows; còn chạy thử trên trình duyệt) |
 | W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Xong (07/12/2026, 15 test đạt trên PostgreSQL 16) |
 | W1-08 | Đẩy repo lên GitHub, xác nhận người chấm truy cập được | 6 | 0,5 | | Một phần: đã đẩy lên GitHub (07/12/2026); còn xác nhận quyền truy cập cho người chấm |
 

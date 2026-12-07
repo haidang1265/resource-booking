@@ -45,7 +45,7 @@ Yêu cầu: Python 3.10 trở lên và PostgreSQL 14 trở lên. Không cần Do
 6. Chạy: `python manage.py runserver`, mở http://127.0.0.1:8000/
 7. Chạy kiểm thử: `python manage.py test` (tài khoản PostgreSQL cần quyền tạo cơ sở dữ liệu thử).
 
-Đã kiểm chứng các bước trên Linux với Python 3.13 và PostgreSQL 16. **Chưa kiểm chứng trên Windows.**
+Đã kiểm chứng trên Linux với Python 3.13 và PostgreSQL 16 (đủ các bước). Trên Windows với PostgreSQL 19, chủ dự án đã chạy `python manage.py test` và 170 test đều đạt (07/12/2026); các bước còn lại chưa ghi nhận kết quả.
 
 ## Cấu trúc repo
 

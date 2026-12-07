@@ -15,7 +15,9 @@ Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3
 
 Phân bổ lần 4: `accounts` 15, `resources` 13, `bookings` 142 (nghiệp vụ và CSDL 40, lịch 13, view đặt chỗ 31, duyệt/hủy nghiệp vụ 36, duyệt/hủy view 22). Lần 4 chạy khoảng 20 giây.
 
-**Chưa kiểm:** máy Windows của chủ dự án (xem R-13 trong `RISKS.md`).
+**Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
+
+**Chưa kiểm:** chạy thử qua trình duyệt trên Windows (xem R-13 trong `RISKS.md`).
 
 ## 2. Đối chiếu với ca kiểm thử trong `PROJECT.md`
 
@@ -139,7 +141,7 @@ Chưa ghi nhận lỗi nào trong mã từ các test đã chạy. Một lỗ h�
 - Giao dịch khóa dòng người dùng để giữ hạn mức đúng khi đặt đồng thời chưa có test đồng thời riêng.
 - Chưa đo hiệu năng (NFR-03).
 - Thông báo lỗi đã được kiểm là hiển thị đúng nội dung (NFR-04), nhưng chưa có người dùng thật đọc thử.
-- Chưa kiểm trên máy Windows RAM 4GB của chủ dự án (NFR-05).
+- NFR-05: test chạy được trên máy Windows của chủ dự án (73,5 giây, so với khoảng 20 giây trên máy kiểm thử Linux). Chưa đo mức dùng RAM và chưa đo tốc độ khi dùng qua trình duyệt.
 
 ## 7. Nhật ký thay đổi
 
