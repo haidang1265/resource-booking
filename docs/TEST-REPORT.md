@@ -16,10 +16,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 8 | 07/12/2026 | 239 | Đạt | Email thông báo duyệt hoặc từ chối (18 test mới); lặp 2 lần đều đạt |
 | 9 | 09/12/2026 | 246 | Đạt | Lệnh `send_test_email` kiểm tra cấu hình SMTP (7 test mới) |
 | 10 | 09/12/2026 | 260 | Đạt | Trang Hồ sơ để người dùng tự thêm email (14 test mới) |
+| 11 | 10/12/2026 | 264 | Đạt | Lệnh `send_test_email` in nguyên nhân lỗi, tên máy chào và trạng thái mật khẩu; log lỗi gửi mail nêu máy chủ và cổng (4 test mới) |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 10: `accounts` 32, `resources` 17, `bookings` 211. Lần 10 chạy khoảng 40 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
+Phân bổ lần 11: `accounts` 32, `resources` 17, `bookings` 215. Lần 11 chạy khoảng 36 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
@@ -240,3 +241,4 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 | 07/12/2026 | Cập nhật lần chạy 8 (239 test): email thông báo (FR-08), thêm mục 4.7 |
 | 09/12/2026 | Cập nhật lần chạy 9 (246 test): lệnh kiểm tra cấu hình SMTP |
 | 09/12/2026 | Cập nhật lần chạy 10 (260 test): trang Hồ sơ, thêm mục 4.8 |
+| 10/12/2026 | Cập nhật lần chạy 11 (264 test): chẩn đoán gửi email |
