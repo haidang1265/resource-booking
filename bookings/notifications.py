@@ -70,5 +70,7 @@ def send_decision_email(booking_id: int) -> bool:
         message.send(fail_silently=False)
         return True
     except Exception:  # noqa: BLE001 - xem docstring của module: gửi lỗi không được làm hỏng thao tác duyệt
-        logger.exception("Không gửi được email kết quả cho lượt đặt #%s", booking_id)
+        logger.exception(
+            "Không gửi được email kết quả cho lượt đặt #%s (qua %s:%s)", booking_id, settings.EMAIL_HOST, settings.EMAIL_PORT
+        )
         return False

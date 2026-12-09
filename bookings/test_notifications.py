@@ -149,6 +149,7 @@ class MailFailureTests(MailTestCase):
         booking.refresh_from_db()
         self.assertEqual(booking.status, S.APPROVED)
         self.assertIn(f"#{booking.pk}", logs.output[0])
+        self.assertIn(f"{settings.EMAIL_HOST}:{settings.EMAIL_PORT}", logs.output[0])
 
     def test_header_injection_in_resource_name_does_not_break_the_decision(self):
         self.room.name = "Phòng A\nBcc: ke-xau@example.com"
