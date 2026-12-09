@@ -21,7 +21,7 @@
         <td data-label="Tài nguyên"><strong>{{ booking.resource.name }}</strong></td>
         <td class="when" data-label="Bắt đầu">{{ booking.start_at|date:"d/m/Y H:i" }}</td>
         <td class="when" data-label="Kết thúc">{{ booking.end_at|date:"d/m/Y H:i" }}</td>
-        <td data-label="Mục đích">{{ booking.purpose|default:"–" }}</td>
+        <td data-label="Mục đích">{{ booking.purpose|default:"–" }}{% if booking.series_id %}<span class="series">Lặp hàng tuần, buổi {{ booking.series_index }}/{{ booking.series.occurrences }}</span>{% endif %}</td>
         <td data-label="Trạng thái"><span class="badge badge--{{ booking.status|lower }}">{{ booking.get_status_display }}</span></td>
         <td>
           {% if booking.start_at > now %}
@@ -57,7 +57,7 @@
         <td data-label="Tài nguyên"><strong>{{ booking.resource.name }}</strong></td>
         <td class="when" data-label="Bắt đầu">{{ booking.start_at|date:"d/m/Y H:i" }}</td>
         <td class="when" data-label="Kết thúc">{{ booking.end_at|date:"d/m/Y H:i" }}</td>
-        <td data-label="Mục đích">{{ booking.purpose|default:"–" }}</td>
+        <td data-label="Mục đích">{{ booking.purpose|default:"–" }}{% if booking.series_id %}<span class="series">Lặp hàng tuần, buổi {{ booking.series_index }}/{{ booking.series.occurrences }}</span>{% endif %}</td>
         <td data-label="Trạng thái"><span class="badge badge--{{ booking.status|lower }}">{{ booking.get_status_display }}</span>{% if booking.decision_reason %}<span class="reason">{{ booking.decision_reason }}</span>{% endif %}</td>
       </tr>
     {% endfor %}

@@ -22,6 +22,10 @@
       {% include "partials/field.html" with field=form.end_time %}
     </div>
     {% include "partials/field.html" with field=form.purpose %}
+    <div class="field-row field-row--weeks">
+      {% include "partials/field.html" with field=form.weeks %}
+      <p class="muted help">1 là chỉ đặt một lần. Từ 2 buổi: giữ nguyên giờ, đặt vào cùng thứ ở các tuần sau (tối đa {{ max_weeks }} buổi). Nếu một buổi bị trùng hoặc không hợp lệ thì không buổi nào được đặt.</p>
+    </div>
     <div class="actions">
       <button type="submit" class="btn btn--primary">Đặt lịch</button>
       <a class="btn" href="{% url 'resources:calendar' resource.pk %}">Quay lại lịch</a>

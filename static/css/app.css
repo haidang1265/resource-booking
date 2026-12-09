@@ -298,3 +298,9 @@ table.cal { width: 100%; min-width: 48rem; border-collapse: separate; border-spa
 }
 .notice p { margin: 0; }
 .help { font-size: .88rem; margin: -.5rem 0 1rem; }
+
+/* Đặt lặp hàng tuần */
+.series { display: block; margin-top: .15rem; font-size: .8rem; color: var(--jade-deep); font-weight: 600; }
+.field-row--weeks { grid-template-columns: minmax(8rem, 12rem) 1fr; align-items: start; }
+.field-row--weeks .help { margin: 1.7rem 0 0; }
+@media (max-width: 30rem) { .field-row--weeks .help { margin-top: 0; } }

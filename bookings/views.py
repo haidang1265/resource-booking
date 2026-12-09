@@ -21,8 +21,10 @@ from .models import AuditLog, Booking
 from .services import (
     BookingRuleError,
     approve_booking,
+    SeriesRuleError,
     cancel_booking,
     create_booking,
+    create_series,
     pending_for,
     reject_booking,
 )
@@ -71,7 +73,7 @@ def _booking_rules() -> list[str]:
         f"Mỗi lượt đặt dài từ {span(settings.BOOKING_MIN_MINUTES)} đến {span(settings.BOOKING_MAX_MINUTES)}.",
         f"Giờ bắt đầu và kết thúc theo bước {settings.BOOKING_STEP_MINUTES} phút.",
         f"Đặt trước tối đa {settings.BOOKING_MAX_ADVANCE_DAYS} ngày.",
-        f"Mỗi người giữ tối đa {settings.BOOKING_MAX_ACTIVE_PER_USER} lượt còn hiệu lực cùng lúc.",
+        f"Mỗi người giữ tối đa {settings.BOOKING_MAX_ACTIVE_PER_USER} lượt còn hiệu lực cùng lúc; mỗi buổi của chuỗi lặp tính là một lượt.",
     ]
 
 
@@ -101,29 +103,40 @@ def new_booking(request):
         form = BookingForm(request.POST)
         if form.is_valid():
             start, end = form.to_datetimes()
+            purpose, weeks = form.cleaned_data["purpose"], form.cleaned_data["weeks"]
             try:
-                booking = create_booking(
-                    request.user, resource, start, end, form.cleaned_data["purpose"], now=timezone.now()
-                )
+                if weeks > 1:
+                    created = create_series(request.user, resource, start, end, purpose, weeks, now=timezone.now())
+                else:
+                    created = [create_booking(request.user, resource, start, end, purpose, now=timezone.now())]
+            except SeriesRuleError as error:
+                form.add_error(None, error.message)
+                for line in error.lines:
+                    form.add_error(None, line)
             except BookingRuleError as error:
                 form.add_error(None, error.message)
             else:
-                if booking.status == Booking.Status.APPROVED:
-                    messages.success(request, f"Đã đặt '{resource.name}' và đã được duyệt.")
+                what = f"'{resource.name}'" if len(created) == 1 else f"'{resource.name}' {len(created)} buổi hằng tuần"
+                if created[0].status == Booking.Status.APPROVED:
+                    messages.success(request, f"Đã đặt {what} và đã được duyệt.")
                 else:
-                    messages.success(request, f"Đã gửi yêu cầu đặt '{resource.name}', đang chờ duyệt.")
+                    messages.success(request, f"Đã gửi yêu cầu đặt {what}, đang chờ duyệt.")
                 return redirect("bookings:mine")
     else:
         form = BookingForm(initial=_initial_from_query(request))
 
-    return render(request, "bookings/form.html", {"form": form, "resource": resource, "rules": _booking_rules()})
+    return render(
+        request,
+        "bookings/form.html",
+        {"form": form, "resource": resource, "rules": _booking_rules(), "max_weeks": settings.BOOKING_MAX_SERIES},
+    )
 
 
 @login_required
 def my_bookings(request):
     """Lượt đặt của tôi (FR-06): sắp diễn ra ở trên, lịch sử ở dưới."""
     now = timezone.now()
-    mine = Booking.objects.filter(user=request.user).select_related("resource")
+    mine = Booking.objects.filter(user=request.user).select_related("resource", "series")
     upcoming = mine.filter(status__in=Booking.ACTIVE_STATUSES, end_at__gt=now).order_by("start_at")
     history = mine.exclude(pk__in=upcoming.values("pk")).order_by("-start_at")[:50]
     return render(request, "bookings/mine.html", {"upcoming": upcoming, "history": history, "now": now})
