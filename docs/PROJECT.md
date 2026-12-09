@@ -53,7 +53,7 @@ Mức ưu tiên: **M** phải có, **S** nên có, **C** có thể có.
 | US-06 | M | Là người duyệt, tôi muốn duyệt hoặc từ chối kèm lý do | Từ chối bắt buộc có lý do; người đặt thấy trạng thái và lý do |
 | US-07 | M | Là nhân viên, tôi muốn hủy lượt đặt của mình để nhả chỗ | Hủy được trước giờ bắt đầu; khung giờ vừa hủy đặt lại được ngay |
 | US-08 | M | Là quản trị, tôi muốn xem nhật ký thao tác để truy vết | Mỗi thay đổi trạng thái có một dòng nhật ký với người thực hiện và thời điểm |
-| US-09 | S | Là nhân viên, tôi muốn nhận email khi lượt đặt được duyệt hoặc bị từ chối | Email được gửi, nội dung nêu tài nguyên, khung giờ, kết quả |
+| US-09 | S | Là nhân viên, tôi muốn nhận email khi lượt đặt được duyệt hoặc bị từ chối | Email được gửi, nội dung nêu tài nguyên, khung giờ, kết quả. Người dùng tự thêm, sửa hoặc xóa email của mình ở trang Hồ sơ; không có email thì không nhận thư (bổ sung 09/12/2026 theo góp ý của chủ dự án) |
 | US-10 | S | Là nhân viên, tôi muốn đặt lặp hàng tuần để khỏi nhập lại | Mỗi lần lặp được kiểm tra trùng riêng; xử lý lần trùng theo quy tắc BR-12 |
 | US-11 | S | Là nhân viên, tôi muốn xuất lịch của mình ra file `.ics` | File mở được bằng ứng dụng lịch, đúng giờ theo múi giờ Việt Nam |
 | US-12 | C | Là quản trị, tôi muốn xem báo cáo tỷ lệ sử dụng theo tài nguyên | Bảng tổng hợp giờ đã đặt trên giờ mở cửa theo tuần |

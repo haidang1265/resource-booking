@@ -130,6 +130,7 @@ Giao diện render ở máy chủ. Các trang chính:
 | Đường dẫn | Phương thức | Vai trò | Chức năng |
 |---|---|---|---|
 | `/login/`, `/logout/` | GET, POST | Mọi người | Đăng nhập, đăng xuất |
+| `/profile/` | GET, POST | Đã đăng nhập | Hồ sơ: người dùng tự đặt email nhận thông báo (chỉ sửa hồ sơ của mình) |
 | `/resources/` | GET | Đã đăng nhập | Danh sách tài nguyên |
 | `/resources/<id>/calendar/?week=YYYY-MM-DD` | GET | Đã đăng nhập | Lịch tuần |
 | `/bookings/new/?resource=<id>` | GET, POST | Đã đăng nhập | Form đặt, tạo lượt đặt |
@@ -194,3 +195,4 @@ manage.py  requirements.txt  .env.example
 | 07/12/2026 | Làm lại giao diện: hệ thống thiết kế trong `static/css/app.css`, thẻ tài nguyên theo nhóm, lịch tuần gộp các ô của một lượt đặt thành một khối (`Cell.rowspan`, `Cell.covered`), form đặt có cột quy định lấy từ cấu hình. Thêm ADR-10. Phát hiện và sửa deadlock khi đặt đồng thời, thêm ADR-11 |
 | 07/12/2026 | Thêm `AuditLog` (BR-14, W3-03), ghi trong `_insert_booking` và `_move`, trang `/bookings/audit/` cho quản trị. Bảng chỉ thêm, không sửa. Xóa lượt đặt bị chặn bởi khóa ngoại `PROTECT` nên không mất dấu vết |
 | 07/12/2026 | Thêm `bookings/notifications.py` (FR-08, W3-04): email cho người đặt khi lượt đặt được duyệt hoặc bị từ chối, kèm lý do. Hẹn gửi bằng `on_commit` trong `approve_booking` và `reject_booking`. Thêm `SITE_URL`, `EMAIL_USE_TLS`, `EMAIL_TIMEOUT` vào cấu hình. Thêm ADR-12 |
+| 09/12/2026 | Thêm trang `/profile/` (`accounts/forms.py`, `ProfileForm` chỉ có trường email) để người dùng tự đặt email nhận thông báo; thanh điều hướng có liên kết Hồ sơ; trang chủ nhắc người chưa có email. Không xác nhận email qua thư, ghi ở mục hạn chế của báo cáo kiểm thử |

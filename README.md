@@ -65,7 +65,7 @@ Mặc định email chỉ được in ra cửa sổ đang chạy `runserver`. Đ
    ```
 
 3. Kiểm tra cấu hình: `python manage.py send_test_email dia-chi-nhan@gmail.com`. Lệnh in cấu hình đang dùng (không in mật khẩu) và nói rõ nếu sai tài khoản hoặc sai cổng.
-4. Đặt email thật cho người đặt trong `/admin/` (người dùng mẫu dùng `@demo.local`, thư không tới được), rồi đặt và duyệt một lượt để xem email kết quả.
+4. Đăng nhập từng tài khoản, bấm tên ở góc phải trên cùng để mở trang **Hồ sơ**, nhập email thật rồi Lưu (người dùng mẫu dùng `@demo.local`, thư không tới được). Quản trị viên cũng sửa được trong `/admin/`. Rồi đặt và duyệt một lượt để xem email kết quả.
 
 Tắt hoặc xóa các dòng trên là quay lại chế độ in ra console. Nếu gửi lỗi, việc duyệt vẫn thành công và lỗi được ghi ở cửa sổ `runserver`.
 

@@ -15,10 +15,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 7 | 07/12/2026 | 221 | Đạt | Nhật ký thao tác BR-14: model, ghi trong giao dịch, trang cho quản trị (25 test mới); lặp 3 lần đều đạt |
 | 8 | 07/12/2026 | 239 | Đạt | Email thông báo duyệt hoặc từ chối (18 test mới); lặp 2 lần đều đạt |
 | 9 | 09/12/2026 | 246 | Đạt | Lệnh `send_test_email` kiểm tra cấu hình SMTP (7 test mới) |
+| 10 | 09/12/2026 | 260 | Đạt | Trang Hồ sơ để người dùng tự thêm email (14 test mới) |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 9: `accounts` 18, `resources` 17, `bookings` 211. Lần 9 chạy khoảng 39 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
+Phân bổ lần 10: `accounts` 32, `resources` 17, `bookings` 211. Lần 10 chạy khoảng 40 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
@@ -190,6 +191,25 @@ Lọt thật: test đầu dùng người duyệt không có email, nên lỗi g�
 
 **Kiểm bằng tay ở máy phát triển (không tính vào số test):** chạy luồng HTTP thật (đặt, duyệt, từ chối) với `EMAIL_BACKEND` là SMTP trỏ tới máy chủ SMTP giả `aiosmtpd` ở cổng 1025. Nhận đúng 2 email, tiêu đề và nội dung tiếng Việt đúng, mã hóa UTF-8, người nhận là người đặt. Khi tắt máy chủ SMTP, việc duyệt vẫn trả 302 và trạng thái `APPROVED`, lỗi kết nối được ghi log. Chưa thử với nhà cung cấp SMTP thật.
 
+### 4.8. Trang Hồ sơ (lần 10)
+
+Sửa cố ý trên bản sao, chạy riêng nhóm test `accounts` (32 test).
+
+| Đột biến | Kết quả |
+|---|---|
+| Bỏ yêu cầu đăng nhập | Bắt |
+| Cho sửa cả vai trò (leo thang quyền) hoặc cả họ tên | Bắt |
+| Không chuẩn hóa email về chữ thường | Bắt |
+| Bắt buộc nhập email (không xóa được) | Bắt |
+| Sửa nhầm hồ sơ của người khác | Bắt |
+| Gợi ý "Thêm email" hiện cho cả người đã có email | Bắt |
+| Không báo gì khi xóa email | Bắt |
+| Bỏ liên kết Hồ sơ trên thanh điều hướng | Lọt lần đầu, bắt sau khi sửa test |
+| Form đọc dữ liệu từ GET | Lọt lần đầu, bắt sau khi sửa test |
+| Nâng giới hạn độ dài email từ 254 lên 400 | Lọt: mô hình người dùng vẫn giới hạn 254 và chặn ở bước kiểm tra dữ liệu (tương đương) |
+
+Hai lọt thật: (1) test liên kết dùng người chưa có email, mà trang chủ của người đó cũng có nút "Thêm email" trỏ cùng địa chỉ nên khẳng định luôn đúng; đã đổi sang người đã có email và kiểm nút nhắc không xuất hiện. (2) test GET chỉ kiểm cơ sở dữ liệu không đổi, nên form đọc nhầm tham số GET (chỉ ảnh hưởng hiển thị) không bị phát hiện; đã kiểm form không ở trạng thái đã nhập dữ liệu.
+
 ## 5. Lỗi và sửa
 
 **Lỗi trong mã (07/12/2026, lần 6): deadlock khi đặt đồng thời.** Test đồng thời cũ thất bại chập chờn (1 trong khoảng 13 lần chạy cả bộ). Truy nguyên cho thấy khi hai người khác nhau đặt chồng giờ đúng cùng lúc, PostgreSQL phát hiện deadlock khi kiểm ràng buộc loại trừ và hủy một giao dịch; `create_booking` chỉ dịch `IntegrityError` nên người bị hủy nhận lỗi 500 thay vì thông báo trùng lịch. Dữ liệu không bao giờ bị trùng (mỗi vòng thử đều đúng 1 lượt trong CSDL). Thử nghiệm áp lực (8 người khác nhau, đặt chồng giờ, nhiều vòng): trước khi sửa 41 lỗi trong 1.200 lượt đặt (3,4%); chỉ thêm thử lại: 14 lỗi trong 1.200; thêm khóa dòng tài nguyên (ADR-11): 0 lỗi trong 2.400. Các test thêm: 4 test xác định bằng giả lập deadlock (thử lại, báo trùng lịch thay vì lỗi, bỏ cuộc sau 3 lần, không thử lại lỗi khác), 1 test đồng thời 20 vòng, 1 test xác định rằng đặt lịch phải chờ khi dòng tài nguyên đang bị khóa. Kiểm tra ngược mục 4.5.
@@ -198,6 +218,7 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 
 ## 6. Hạn chế hiện tại
 
+- Email tự thêm ở trang Hồ sơ không được xác nhận qua thư: người dùng có thể nhập địa chỉ của người khác và người đó sẽ nhận thư kết quả duyệt của lượt đặt kia. Chấp nhận trong phạm vi nội bộ vì thư chỉ chứa thông tin lượt đặt của chính tài khoản đó; sản phẩm thật nên có bước xác nhận bằng liên kết.
 - Email (FR-08) chỉ gửi cho kết quả duyệt và từ chối, không gửi khi hủy (kể cả quản trị hủy hộ), không thử lại khi lỗi, gửi đồng bộ trong yêu cầu. Lệnh `send_test_email` đã thử với máy chủ SMTP giả (cổng đúng, cổng sai, bật TLS vào máy chủ không có TLS) và có test kiểm mật khẩu không bị in ra. Chưa thử với nhà cung cấp SMTP thật; người dùng mẫu dùng địa chỉ `@demo.local` nên email không tới hộp thư thật.
 - Nhật ký thao tác (BR-14) chỉ ghi các thao tác từ lúc có bảng `AuditLog`; các lượt đặt tạo trước đó (ví dụ dữ liệu thử trên máy) không có dòng nhật ký. Quyền "chỉ thêm" được giữ ở mức mã (`save()` và trang quản trị), còn ai có quyền truy cập trực tiếp vào cơ sở dữ liệu vẫn sửa được. Chưa kiểm tay trên trình duyệt thật.
 - Giao diện mới được kiểm bằng client kiểm thử của Django, chưa kiểm tay trên trình duyệt thật (bố cục, ô ngày giờ, màu lịch).
@@ -218,3 +239,4 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 | 07/12/2026 | Cập nhật lần chạy 7 (221 test): nhật ký thao tác (BR-14), thêm mục 4.6 |
 | 07/12/2026 | Cập nhật lần chạy 8 (239 test): email thông báo (FR-08), thêm mục 4.7 |
 | 09/12/2026 | Cập nhật lần chạy 9 (246 test): lệnh kiểm tra cấu hình SMTP |
+| 09/12/2026 | Cập nhật lần chạy 10 (260 test): trang Hồ sơ, thêm mục 4.8 |
