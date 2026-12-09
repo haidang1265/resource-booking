@@ -14,6 +14,20 @@ class TsTzRange(Func):
     output_field = DateTimeRangeField()
 
 
+class BookingSeries(models.Model):
+    """Một chuỗi đặt lặp hàng tuần (BR-12, BR-17). Mỗi buổi vẫn là một `Booking` riêng (ADR-07)."""
+
+    occurrences = models.PositiveSmallIntegerField("số buổi")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "chuỗi đặt lặp"
+        verbose_name_plural = "chuỗi đặt lặp"
+
+    def __str__(self) -> str:
+        return f"Chuỗi #{self.pk}: {self.occurrences} buổi hằng tuần"
+
+
 class Booking(models.Model):
     """Một lượt đặt tài nguyên. Khoảng thời gian là nửa mở [start_at, end_at) (BR-01)."""
 
@@ -34,6 +48,10 @@ class Booking(models.Model):
     end_at = models.DateTimeField("kết thúc")
     purpose = models.CharField("mục đích", max_length=200, blank=True)
     status = models.CharField("trạng thái", max_length=10, choices=Status.choices, default=Status.PENDING)
+    series = models.ForeignKey(
+        BookingSeries, on_delete=models.PROTECT, null=True, blank=True, related_name="bookings", verbose_name="chuỗi"
+    )
+    series_index = models.PositiveSmallIntegerField("buổi thứ", null=True, blank=True)
 
     decided_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
