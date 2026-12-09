@@ -13,7 +13,7 @@ Hệ thống cho phép xem lịch trống, đặt, duyệt và hủy trên web, 
 
 Bối cảnh là mô phỏng, dùng dữ liệu giả; không có khách hàng thật.
 
-## Chức năng (mục tiêu)
+## Chức năng 
 
 - Đăng nhập, ba vai trò: nhân viên, người duyệt, quản trị.
 - Quản lý danh mục tài nguyên và giờ mở cửa.
@@ -22,7 +22,6 @@ Bối cảnh là mô phỏng, dùng dữ liệu giả; không có khách hàng t
 - Nhật ký thao tác (quản trị xem ở mục Nhật ký); email cho người đặt khi lượt đặt được duyệt hoặc bị từ chối (cấu hình trong `.env`, mặc định in ra console).
 - Đặt lặp hàng tuần: chọn 2 đến 5 buổi ở form đặt; tất cả hoặc không buổi nào, thông báo liệt kê từng buổi bị trùng hoặc không hợp lệ. Mỗi buổi tính vào hạn mức 5 lượt và được duyệt, hủy riêng.
 - Xuất lịch `.ics`: nút "Tải lịch (.ics)" ở Lượt đặt của tôi, mở được bằng Google Calendar, Outlook, Apple Calendar (chưa thử bằng tay, xem `docs/TEST-REPORT.md`).
-- Nếu còn thời gian: báo cáo sử dụng.
 
 Phạm vi đầy đủ: `docs/PROJECT.md`.
 
@@ -32,7 +31,7 @@ Python, Django, PostgreSQL, giao diện render ở máy chủ (template Django).
 
 ## Cách cài và chạy
 
-Yêu cầu: Python 3.10 trở lên và PostgreSQL 14 trở lên. Không cần Docker.
+Yêu cầu: Python 3.10 trở lên và PostgreSQL 14 trở lên. 
 
 1. Tạo cơ sở dữ liệu trong PostgreSQL, ví dụ bằng psql: `CREATE DATABASE resource_booking;`
 2. Tạo môi trường ảo và cài thư viện:
@@ -82,12 +81,3 @@ bookings/          Lượt đặt, quy tắc nghiệp vụ (services.py), ràng 
 templates/         Giao diện
 docs/              Hồ sơ dự án (ý tưởng, yêu cầu, kế hoạch, rủi ro, kiến trúc, kiểm thử, bàn giao)
 ```
-
-## Phần tự làm, nguồn và công cụ hỗ trợ
-
-Phần này cần được cập nhật trung thực trong suốt dự án.
-
-- **Công cụ AI:** Claude (Anthropic) được dùng để hỗ trợ phân tích, soạn hồ sơ và dựng khung mã. Các commit có sự hỗ trợ của Claude đều có dòng `Co-Authored-By` ở cuối thông điệp commit.
-- **Font:** Be Vietnam Pro (SIL Open Font License 1.1, tác giả The Be Vietnam Pro Project Authors), nhúng trong `static/fonts` cùng tệp giấy phép, lấy từ gói `@fontsource/be-vietnam-pro`. Không tải font từ mạng.
-- **Ảnh chụp giao diện:** `docs/screenshots`.
-- **Phần tự thực hiện, thư viện, template:** sẽ liệt kê ở `docs/RELEASE.md` khi bàn giao.
