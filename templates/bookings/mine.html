@@ -6,7 +6,10 @@
     <h1>Lượt đặt của tôi</h1>
     <p class="muted">Lượt chưa bắt đầu có thể hủy. Lượt bị từ chối hiển thị kèm lý do.</p>
   </div>
-  <a class="btn btn--primary" href="{% url 'resources:list' %}">Đặt thêm</a>
+  <div class="page__actions">
+    {% if upcoming %}<a class="btn" href="{% url 'bookings:calendar_ics' %}" title="Tệp .ics mở được bằng Google Calendar, Outlook, Apple Calendar">Tải lịch (.ics)</a>{% endif %}
+    <a class="btn btn--primary" href="{% url 'resources:list' %}">Đặt thêm</a>
+  </div>
 </div>
 
 <section>

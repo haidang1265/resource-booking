@@ -5,10 +5,10 @@ import datetime as dt
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from django.core.paginator import Paginator
 
@@ -17,6 +17,7 @@ from resources.models import Resource
 
 from .calendar import build_week, monday_of
 from .forms import BookingForm
+from .ics import build_ics
 from .models import AuditLog, Booking
 from .services import (
     BookingRuleError,
@@ -140,6 +141,22 @@ def my_bookings(request):
     upcoming = mine.filter(status__in=Booking.ACTIVE_STATUSES, end_at__gt=now).order_by("start_at")
     history = mine.exclude(pk__in=upcoming.values("pk")).order_by("-start_at")[:50]
     return render(request, "bookings/mine.html", {"upcoming": upcoming, "history": history, "now": now})
+
+
+@require_GET
+@login_required
+def my_calendar_ics(request):
+    """Xuất lịch của tôi ra file .ics (US-11): chỉ lượt của chính người dùng, đang chiếm chỗ và chưa kết thúc."""
+    now = timezone.now()
+    upcoming = (
+        Booking.objects.filter(user=request.user, status__in=Booking.ACTIVE_STATUSES, end_at__gt=now)
+        .select_related("resource")
+        .order_by("start_at")
+    )
+    response = HttpResponse(build_ics(upcoming, now), content_type="text/calendar; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="lich-dat-tai-nguyen.ics"'
+    response["Cache-Control"] = "private, no-store"  # lịch cá nhân, không để proxy hay trình duyệt dùng chung giữ lại
+    return response
 
 
 def _display_name(user) -> str:

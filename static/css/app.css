@@ -94,6 +94,7 @@ small { font-size: .85rem; }
 .page--narrow { max-width: 28rem; padding-top: 3rem; }
 .page__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .page__head p { margin: .25rem 0 0; }
+.page__actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .flash {
   display: flex; gap: .6rem; align-items: flex-start; padding: .7rem 1rem; margin-bottom: 1.25rem;
