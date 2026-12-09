@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ · Đặt lịch tài nguyên{% endblock %}
+{% block content %}
+<div class="page__head">
+  <div>
+    <h1>Hồ sơ</h1>
+    <p class="muted">Thông tin tài khoản và nơi nhận thông báo.</p>
+  </div>
+</div>
+<div class="split">
+  <form method="post" class="panel">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    {% include "partials/field.html" with field=form.email %}
+    {% if form.email.help_text %}<p class="muted help">{{ form.email.help_text }}</p>{% endif %}
+    <div class="actions">
+      <button type="submit" class="btn btn--primary">Lưu</button>
+      <a class="btn" href="{% url 'accounts:home' %}">Quay lại</a>
+    </div>
+  </form>
+  <aside class="panel" aria-label="Thông tin tài khoản">
+    <h2>Tài khoản</h2>
+    <ul class="facts">
+      <li><strong>Tên đăng nhập</strong>{{ user.get_username }}</li>
+      <li><strong>Họ tên</strong>{{ user.get_full_name|default:"Chưa đặt" }}</li>
+      <li><strong>Vai trò</strong>{{ user.get_role_display }}</li>
+    </ul>
+    <p class="muted">Tên đăng nhập, họ tên và vai trò do quản trị viên đặt.</p>
+  </aside>
+</div>
+{% endblock %}

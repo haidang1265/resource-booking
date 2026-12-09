@@ -20,8 +20,10 @@
         </nav>
         {% endwith %}
         <div class="topbar__user">
-          <span class="avatar" aria-hidden="true">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
-          <div class="whoami">{{ user.get_full_name|default:user.username }}<span>{{ user.get_role_display }}</span></div>
+          <a class="who" href="{% url 'accounts:profile' %}" title="Hồ sơ và email nhận thông báo"{% if request.resolver_match.view_name == "accounts:profile" %} aria-current="page"{% endif %}>
+            <span class="avatar" aria-hidden="true">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
+            <span class="whoami">{{ user.get_full_name|default:user.username }}<span>{{ user.get_role_display }}</span></span>
+          </a>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <button type="submit" class="btn btn--quiet btn--sm">Đăng xuất</button>

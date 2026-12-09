@@ -131,7 +131,7 @@ small { font-size: .85rem; }
 /* ---- Biểu mẫu ------------------------------------------------------------------------ */
 .field { margin-bottom: 1rem; }
 .field label { display: block; font-weight: 600; margin-bottom: .3rem; font-size: .92rem; }
-input[type=text], input[type=password], input[type=date], input[type=time], textarea, select {
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=time], textarea, select {
   width: 100%; font: inherit; color: var(--ink); background: #fff;
   padding: .6rem .75rem; border: 1px solid #b9c6c1; border-radius: var(--radius-md);
   transition: border-color .15s, box-shadow .15s;
@@ -287,3 +287,14 @@ table.cal { width: 100%; min-width: 48rem; border-collapse: separate; border-spa
 .filter { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
 .filter select { padding: .4rem .6rem; font-size: .9rem; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+
+/* Hồ sơ và gợi ý thêm email */
+.who { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; border-radius: 999px; padding: .15rem .6rem .15rem .15rem; }
+.who:hover, .who[aria-current="page"] { background: rgba(255,255,255,.1); color: #fff; }
+.notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: .7rem 1rem; margin-bottom: 1.25rem; border-radius: var(--radius-md);
+  border: 1px solid var(--line); border-left: 4px solid #c58b1a; background: var(--amber-tint);
+}
+.notice p { margin: 0; }
+.help { font-size: .88rem; margin: -.5rem 0 1rem; }

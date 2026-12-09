@@ -13,5 +13,6 @@ urlpatterns = [
         name="login",
     ),
     # Django 5 chỉ cho đăng xuất bằng POST, tránh bị đăng xuất qua liên kết.
+    path("profile/", views.profile, name="profile"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
 ]

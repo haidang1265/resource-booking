@@ -6,6 +6,13 @@
   <span class="chip">{{ user.get_role_display }}</span>
 </div>
 
+{% if not user.email %}
+<div class="notice" role="note">
+  <p>Bạn chưa thêm email nên sẽ không nhận thư khi lượt đặt được duyệt hoặc bị từ chối.</p>
+  <a class="btn btn--sm" href="{% url 'accounts:profile' %}">Thêm email</a>
+</div>
+{% endif %}
+
 <div class="panel">
   {% if next_booking %}
     <div class="next">
