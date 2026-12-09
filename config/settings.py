@@ -158,6 +158,7 @@ BOOKING_MIN_MINUTES = 30  # BR-05: thời lượng tối thiểu
 BOOKING_MAX_MINUTES = 240  # BR-05: thời lượng tối đa (4 giờ)
 BOOKING_MAX_ADVANCE_DAYS = 30  # BR-06: đặt trước tối đa
 BOOKING_MAX_ACTIVE_PER_USER = 5  # BR-07: số lượt đang hoạt động tối đa mỗi người
+BOOKING_MAX_SERIES = 5  # BR-17: số buổi tối đa của một chuỗi đặt lặp hàng tuần (khớp với 30 ngày đặt trước)
 
 
 # Tệp tĩnh

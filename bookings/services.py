@@ -16,7 +16,7 @@ from accounts.models import User
 from resources.models import Resource
 
 from . import notifications
-from .models import AuditLog, Booking
+from .models import AuditLog, Booking, BookingSeries
 
 # Mã lỗi
 NOT_AWARE = "NOT_AWARE"
@@ -30,6 +30,8 @@ TOO_FAR = "TOO_FAR"
 OUTSIDE_HOURS = "OUTSIDE_HOURS"
 OVERLAP = "OVERLAP"
 QUOTA = "QUOTA"
+BAD_SERIES = "BAD_SERIES"
+SERIES_REJECTED = "SERIES_REJECTED"
 DEADLOCK_SQLSTATE = "40P01"  # mã lỗi deadlock của PostgreSQL
 DEADLOCK_ATTEMPTS = 3
 INVALID_TRANSITION = "INVALID_TRANSITION"
@@ -45,6 +47,26 @@ class BookingRuleError(Exception):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+class SeriesRuleError(BookingRuleError):
+    """Chuỗi đặt lặp bị từ chối cả chuỗi (BR-12). `failures` liệt kê từng buổi không hợp lệ và lý do."""
+
+    def __init__(self, code: str, message: str, failures=()):
+        super().__init__(code, message)
+        self.failures = list(failures)  # [(bắt đầu, kết thúc, lý do)]
+
+    @property
+    def lines(self) -> list[str]:
+        """Mỗi buổi lỗi một dòng, để hiển thị cho người dùng."""
+        return [f"{_describe(start, end)}: {reason}" for start, end, reason in self.failures]
+
+
+WEEKDAY_NAMES = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"]
+
+
+def _describe(start: datetime, end: datetime) -> str:
+    return f"{WEEKDAY_NAMES[timezone.localtime(start).weekday()]} {_fmt_range(start, end)}"
 
 
 def _fmt(moment: datetime) -> str:
@@ -163,17 +185,23 @@ def _is_deadlock(error: OperationalError) -> bool:
     return getattr(error.__cause__, "sqlstate", None) == DEADLOCK_SQLSTATE
 
 
+def _lock_for_booking(user: User, resource: Resource) -> None:
+    """Khóa trước khi kiểm tra và ghi, trong giao dịch đang mở.
+
+    Khóa dòng người dùng để hai lượt đặt đồng thời của cùng một người không cùng vượt hạn mức (BR-07).
+    Khóa dòng tài nguyên để các lượt đặt cùng tài nguyên xếp hàng với nhau. Nếu không, nhiều người cùng ghi vào
+    ràng buộc loại trừ sẽ chờ lẫn nhau và PostgreSQL hủy bớt bằng deadlock. Thứ tự khóa luôn là người dùng rồi
+    tài nguyên nên không tạo vòng chờ. Ràng buộc ở CSDL vẫn là lớp bảo vệ cuối.
+    """
+    User.objects.select_for_update().get(pk=user.pk)
+    Resource.objects.select_for_update(no_key=True).get(pk=resource.pk)
+
+
 def _insert_booking(user, resource, start, end, purpose, now) -> Booking:
     """Một lần thử tạo lượt đặt trong giao dịch riêng (phải gọi ở ngoài mọi giao dịch khác)."""
     try:
         with transaction.atomic():
-            # Khóa dòng người dùng để hai lượt đặt đồng thời của cùng một người
-            # không cùng vượt hạn mức (BR-07).
-            User.objects.select_for_update().get(pk=user.pk)
-            # Khóa dòng tài nguyên để các lượt đặt cùng tài nguyên xếp hàng với nhau. Nếu không, nhiều người
-            # cùng ghi vào ràng buộc loại trừ sẽ chờ lẫn nhau và PostgreSQL hủy bớt bằng deadlock. Thứ tự khóa
-            # luôn là người dùng rồi tài nguyên nên không tạo vòng chờ. Ràng buộc ở CSDL vẫn là lớp bảo vệ cuối.
-            Resource.objects.select_for_update(no_key=True).get(pk=resource.pk)
+            _lock_for_booking(user, resource)
 
             conflict = _find_conflict(resource, start, end)
             if conflict is not None:
@@ -230,7 +258,7 @@ def can_cancel(actor: User, booking: Booking) -> bool:
 def pending_for(actor: User, now: datetime | None = None):
     """Hàng chờ duyệt của một người: các lượt chờ duyệt chưa kết thúc thuộc tài nguyên họ phụ trách."""
     now = now or timezone.now()
-    queue = Booking.objects.filter(status=_S.PENDING, end_at__gt=now).select_related("resource", "user")
+    queue = Booking.objects.filter(status=_S.PENDING, end_at__gt=now).select_related("resource", "user", "series")
     if actor.is_system_admin:
         return queue.order_by("start_at")
     if actor.role != User.Role.APPROVER:
@@ -241,6 +269,127 @@ def pending_for(actor: User, now: datetime | None = None):
 def _lock(booking_id: int) -> Booking:
     # Khóa dòng để hai người cùng xử lý một lượt đặt phải xếp hàng; người sau thấy trạng thái mới.
     return Booking.objects.select_for_update(of=("self",)).select_related("resource").get(pk=booking_id)
+
+
+def _weekly_slots(start: datetime, end: datetime, weeks: int) -> list[tuple[datetime, datetime]]:
+    """Các khung giờ của chuỗi: cùng giờ, cùng thứ theo giờ Việt Nam, cách nhau đúng 7 ngày (BR-17)."""
+    tz = timezone.get_current_timezone()
+    local_start, local_end = timezone.localtime(start), timezone.localtime(end)
+    slots = []
+    for week in range(weeks):
+        shift = timedelta(days=7 * week)
+        slots.append(
+            (
+                datetime.combine(local_start.date() + shift, local_start.time(), tzinfo=tz),
+                datetime.combine(local_end.date() + shift, local_end.time(), tzinfo=tz),
+            )
+        )
+    return slots
+
+
+def _series_rejected(count: int, failures) -> SeriesRuleError:
+    return SeriesRuleError(
+        SERIES_REJECTED,
+        f"Không đặt được chuỗi {count} buổi vì {len(failures)} buổi không hợp lệ. Chưa có buổi nào được tạo.",
+        failures,
+    )
+
+
+def create_series(
+    user: User,
+    resource: Resource,
+    start: datetime,
+    end: datetime,
+    purpose: str = "",
+    weeks: int = 2,
+    now: datetime | None = None,
+) -> list[Booking]:
+    """Đặt lặp hàng tuần: tạo `weeks` lượt cùng giờ, cùng thứ, cách nhau 7 ngày (US-10).
+
+    Tất cả hoặc không gì cả (BR-12): mỗi buổi được kiểm tra đủ mọi quy tắc như một lượt đặt riêng; nếu có buổi
+    nào không hợp lệ hoặc bị trùng thì không buổi nào được tạo, và lỗi liệt kê từng buổi có vấn đề. Mỗi buổi tính
+    vào hạn mức của người đặt (BR-07, BR-17).
+    """
+    now = now or timezone.now()
+    if isinstance(weeks, bool) or not isinstance(weeks, int) or not 2 <= weeks <= settings.BOOKING_MAX_SERIES:
+        raise BookingRuleError(BAD_SERIES, f"Đặt lặp hàng tuần cần từ 2 đến {settings.BOOKING_MAX_SERIES} buổi.")
+    if timezone.is_naive(start) or timezone.is_naive(end):
+        raise BookingRuleError(NOT_AWARE, "Thời gian đặt phải có múi giờ.")
+
+    slots = _weekly_slots(start, end, weeks)
+    failures = []
+    for slot_start, slot_end in slots:
+        try:
+            _check_time_shape(resource, slot_start, slot_end, now)
+        except BookingRuleError as error:
+            failures.append((slot_start, slot_end, error.message, error.code))
+    if failures and len({message for _, _, message, _ in failures}) == 1 and len(failures) == len(slots):
+        # Mọi buổi hỏng giống hệt nhau (ví dụ giờ không tròn bước): đó là lỗi của chính khung giờ, báo như đặt một lượt.
+        raise BookingRuleError(failures[0][3], failures[0][2])
+    if failures:
+        raise _series_rejected(len(slots), [f[:3] for f in failures])
+
+    for attempt in range(1, DEADLOCK_ATTEMPTS + 1):
+        try:
+            return _insert_series(user, resource, slots, purpose, now)
+        except OperationalError as error:
+            if not _is_deadlock(error) or attempt == DEADLOCK_ATTEMPTS:
+                raise
+
+
+def _conflict_failures(resource: Resource, slots) -> list:
+    failures = []
+    for slot_start, slot_end in slots:
+        conflict = _find_conflict(resource, slot_start, slot_end)
+        if conflict is not None:
+            reason = f"trùng với một lượt đặt khác ({_fmt_range(conflict.start_at, conflict.end_at)})"
+            failures.append((slot_start, slot_end, reason[0].upper() + reason[1:]))
+    return failures
+
+
+def _insert_series(user, resource, slots, purpose, now) -> list[Booking]:
+    """Một lần thử tạo cả chuỗi trong giao dịch riêng (phải gọi ở ngoài mọi giao dịch khác)."""
+    try:
+        with transaction.atomic():
+            _lock_for_booking(user, resource)
+
+            failures = _conflict_failures(resource, slots)
+            if failures:
+                raise _series_rejected(len(slots), failures)
+
+            active = Booking.objects.filter(
+                user=user, status__in=Booking.ACTIVE_STATUSES, end_at__gt=now
+            ).count()
+            if active + len(slots) > settings.BOOKING_MAX_ACTIVE_PER_USER:
+                raise BookingRuleError(
+                    QUOTA,
+                    f"Bạn đang có {active} lượt chưa diễn ra; thêm {len(slots)} buổi sẽ vượt giới hạn "
+                    f"{settings.BOOKING_MAX_ACTIVE_PER_USER}. Hãy hủy bớt hoặc đặt ít buổi hơn.",
+                )
+
+            status = Booking.Status.PENDING if resource.requires_approval else Booking.Status.APPROVED  # BR-11
+            series = BookingSeries.objects.create(occurrences=len(slots))
+            bookings = []
+            for index, (slot_start, slot_end) in enumerate(slots, start=1):
+                booking = Booking.objects.create(
+                    resource=resource,
+                    user=user,
+                    start_at=slot_start,
+                    end_at=slot_end,
+                    purpose=purpose,
+                    status=status,
+                    series=series,
+                    series_index=index,
+                )
+                _log(booking, "", status, user, now)  # BR-14
+                bookings.append(booking)
+            return bookings
+    except IntegrityError:
+        # Có người ghi chen vào giữa lúc kiểm tra và lúc ghi: báo lại theo cách của BR-12.
+        failures = _conflict_failures(resource, slots)
+        if failures:
+            raise _series_rejected(len(slots), failures) from None
+        raise BookingRuleError(OVERLAP, "Có khung giờ vừa được người khác đặt. Hãy thử lại.") from None
 
 
 def _log(booking: Booking, old_status: str, new_status: str, actor: User, now: datetime, reason: str = "") -> None:
