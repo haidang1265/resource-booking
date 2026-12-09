@@ -47,8 +47,8 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W3-01 | Duyệt, từ chối, hủy; máy trạng thái BR-09 (xong 07/12/2026, làm sớm) | 7 | 4 | W2-04 |
 | W3-02 | Kiểm thử quyền TC-08, TC-09, TC-13, TC-14 (xong 07/12/2026 qua nghiệp vụ và view; còn kiểm tay) | 8 | 3 | W3-01 |
 | W3-03 | Nhật ký thao tác, trang xem nhật ký cho quản trị (xong 07/12/2026, làm sớm) | 7 | 2 | W3-01 |
-| W3-04 | Email thông báo duyệt hoặc từ chối (xong 07/12/2026, làm sớm; chưa thử với SMTP thật) | 7 | 3 | W3-01 |
-| W3-05 | Đặt lặp hàng tuần (nếu đúng tiến độ) | 7 | 4 | W3-01 |
+| W3-04 | Email thông báo duyệt hoặc từ chối (xong 07/12/2026, làm sớm; chủ dự án báo đã gửi được qua Gmail thật 10/12/2026) | 7 | 3 | W3-01 |
+| W3-05 | Đặt lặp hàng tuần (xong 10/12/2026, làm sớm) | 7 | 4 | W3-01 |
 | W3-06 | Xuất `.ics` (nếu đúng tiến độ) | 7 | 2 | W3-01 |
 | W3-07 | Cho 2–3 người dùng thử, ghi phản hồi; sửa lỗi | 8 | 2 | W3-01 |
 
@@ -122,6 +122,7 @@ Mốc tự kiểm tra:
 | 09/12/2026 (lần 9) | Chủ dự án muốn gửi email thật: thêm lệnh `send_test_email`, hướng dẫn Gmail trong README, sửa `.env.example`; 246 test đạt | Tìm ra lỗi trong chính ví dụ của mình: `.env.example` ghi chú thích cùng dòng với `EMAIL_USE_TLS=true`, mà bộ đọc `.env` đưa cả chú thích vào giá trị nên TLS sẽ tắt âm thầm và Gmail từ chối. Đã sửa ví dụ. Thử bằng SMTP giả, chưa thử Gmail thật (cần tài khoản của chủ dự án) |
 | 09/12/2026 (lần 10) | Theo góp ý của chủ dự án: trang Hồ sơ cho người dùng tự thêm, sửa, xóa email nhận thông báo (thay vì chỉ quản trị sửa); liên kết trên thanh điều hướng, nhắc ở trang chủ khi chưa có email; 260 test đạt | Kiểm tra ngược 11 đột biến: 2 lọt thật (test liên kết bị che bởi nút Thêm email cùng địa chỉ; test GET chưa kiểm form), đã sửa test; 1 lọt tương đương. Không xác nhận email qua thư, ghi là hạn chế |
 | 10/12/2026 (lần 11) | Chủ dự án cài Gmail thật trên Windows, gặp lỗi: lệnh `send_test_email` chỉ báo tên lỗi `SMTPServerDisconnected` nên không đoán được nguyên nhân (ngắt kết nối, quá thời gian chờ, hay tên máy lạ). Cho lệnh in nguyên văn lỗi, tên máy chào và trạng thái mật khẩu; log lỗi gửi thư nêu máy chủ và cổng; 264 test đạt | Đã loại trừ qua thử tay của chủ dự án: mạng, IPv4 và IPv6, TLS tới Gmail đều đạt; cấu hình `.env` đúng. Nguyên nhân chưa xác định, chờ kết quả chạy lệnh mới trên máy Windows |
+| 10/12/2026 (lần 12) | Chủ dự án báo đã gửi được email thật tới người khác (lỗi trước đó là nhập sai địa chỉ trong `.env`). Làm đặt lặp hàng tuần (W3-05, US-10, TC-11): chọn 2 đến 5 buổi, tất cả hoặc không buổi nào, liệt kê từng buổi lỗi; 308 test đạt | Kiểm tra ngược 18 đột biến, bắt cả 18. Test đồng thời: chuỗi đua với lượt đặt đơn và 4 chuỗi giống hệt nhau, mỗi tình huống 12 vòng, luôn đúng một bên thắng trọn vẹn. Hạn chế đã ghi: duyệt và hủy từng buổi, không có thao tác theo cả chuỗi |
 
 ## 7. Sổ quản lý thay đổi
 
@@ -129,7 +130,7 @@ Mốc tự kiểm tra:
 |---|---|---|---|
 | 06/12/2026 | Bản kế hoạch đầu tiên | | |
 | 07/12/2026 | Đăng nhập bằng tên đăng nhập, không dùng email | Dùng sẵn trường `username` của Django để đỡ tốn công | Không ảnh hưởng yêu cầu; email vẫn lưu cho thông báo |
-| 07/12/2026 | Hoãn mô hình `BookingSeries` (đặt lặp) sang W3-05 | Đặt lặp thuộc mức S, chưa cần cho luồng cốt lõi | Booking hiện chưa có trường `series`; sẽ thêm bằng migration khi làm US-10 |
+| 07/12/2026 | Hoãn mô hình `BookingSeries` (đặt lặp) sang W3-05 | Đặt lặp thuộc mức S, chưa cần cho luồng cốt lõi | Booking hiện chưa có trường `series`; sẽ thêm bằng migration khi làm US-10 (đã làm ngày 10/12/2026, migration 0003) |
 | 07/12/2026 | Làm sớm W2-01 trong tuần 1 | Phần đăng nhập xong sớm nên còn thời gian | Tuần 2 còn W2-02 đến W2-05 |
 | 07/12/2026 | Trang quản trị Django chỉ cho xem lượt đặt, không thêm hoặc sửa | Tránh vượt qua quy tắc nghiệp vụ ở `services.py` | Tạo, duyệt, hủy sẽ làm bằng giao diện riêng (W2-03, W2-04, W3-01) |
 | 07/12/2026 | Tham số đặt lịch (bước 15 phút, 30–240 phút, trước 30 ngày, tối đa 5 lượt) đưa vào `settings.py` | Cho phép đổi giá trị mà không sửa mã nghiệp vụ | Đổi giá trị phải ghi vào sổ này và `PROJECT.md` mục 7 |

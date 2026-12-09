@@ -17,10 +17,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 9 | 09/12/2026 | 246 | Đạt | Lệnh `send_test_email` kiểm tra cấu hình SMTP (7 test mới) |
 | 10 | 09/12/2026 | 260 | Đạt | Trang Hồ sơ để người dùng tự thêm email (14 test mới) |
 | 11 | 10/12/2026 | 264 | Đạt | Lệnh `send_test_email` in nguyên nhân lỗi, tên máy chào và trạng thái mật khẩu; log lỗi gửi mail nêu máy chủ và cổng (4 test mới) |
+| 12 | 10/12/2026 | 308 | Đạt | Đặt lặp hàng tuần (US-10, BR-12, BR-17): model `BookingSeries`, `create_series`, form và view, nhãn buổi ở danh sách (44 test mới); lặp 2 lần đều đạt |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 11: `accounts` 32, `resources` 17, `bookings` 215. Lần 11 chạy khoảng 36 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
+Phân bổ lần 12: `accounts` 32, `resources` 17, `bookings` 259. Lần 12 chạy khoảng 42 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
@@ -42,12 +43,12 @@ Phân bổ lần 11: `accounts` 32, `resources` 17, `bookings` 215. Lần 11 ch�
 | TC-08 Nhân viên gọi đường dẫn duyệt | Đạt | Nghiệp vụ, view | Nhân viên POST thẳng vào duyệt hoặc từ chối nhận 403 và trạng thái không đổi; người duyệt không được gán tài nguyên cũng bị 403; chưa đăng nhập bị chuyển tới trang đăng nhập; thiếu mã CSRF bị 403; GET bị 405 |
 | TC-09 Hủy lượt của người khác | Đạt | Nghiệp vụ, view | Nhân viên khác và người duyệt không phải chủ lượt bị 403; chủ lượt và quản trị hủy được; không hủy được sau giờ bắt đầu |
 | TC-10 Hủy rồi đặt lại | Đạt | Nghiệp vụ, CSDL | Lượt đã hủy hoặc bị từ chối không chiếm chỗ; không thể "sống lại" lượt vào khung đã bị đặt |
-| TC-11 Đặt lặp có lần trùng | Chưa kiểm tra | | Chưa làm đặt lặp (mức S) |
+| TC-11 Đặt lặp có lần trùng | Đạt | Nghiệp vụ, CSDL, view | Một buổi trùng thì không buổi nào được tạo (kể cả buổi cuối), thông báo liệt kê mọi buổi trùng kèm lượt gây trùng; không để lại chuỗi, lượt đặt hay dòng nhật ký nào. Hai người đặt cùng chuỗi cùng lúc: đúng một người nhận đủ các buổi |
 | TC-12 Nửa đêm, cuối tháng | Một phần | Nghiệp vụ, CSDL | Lưu UTC đúng cho ca 00:30 giờ Việt Nam; lượt vắt qua nửa đêm bị từ chối; chưa kiểm hiển thị và cuối tháng |
 | TC-13 Chuyển trạng thái không hợp lệ | Đạt | Nghiệp vụ, view | Bảng chuyển trạng thái được kiểm đúng bằng BR-09; từ chối rồi duyệt, duyệt hai lần, hủy hai lần, hủy sau từ chối đều bị từ chối kèm thông báo; hai người xử lý cùng lúc thì chỉ một người thành công |
 | TC-14 Từ chối không có lý do | Đạt | Nghiệp vụ, view | Lý do rỗng, toàn khoảng trắng hoặc thiếu đều bị từ chối, lượt vẫn chờ duyệt; người đặt thấy lý do ở trang lượt đặt của tôi |
 
-Tổng hợp: 12 ca đạt (TC-01 đến TC-10, TC-13, TC-14), 1 ca một phần (TC-12), 1 ca chưa kiểm tra (TC-11, đặt lặp chưa làm). Các ca đạt mới ở mức nghiệp vụ và view; chưa kiểm tay trên trình duyệt.
+Tổng hợp: 13 ca đạt (TC-01 đến TC-11, TC-13, TC-14), 1 ca một phần (TC-12). Các ca đạt mới ở mức nghiệp vụ và view; chưa kiểm tay trên trình duyệt.
 
 ## 3. Kiểm thử ngoài danh sách TC
 
@@ -211,6 +212,29 @@ Sửa cố ý trên bản sao, chạy riêng nhóm test `accounts` (32 test).
 
 Hai lọt thật: (1) test liên kết dùng người chưa có email, mà trang chủ của người đó cũng có nút "Thêm email" trỏ cùng địa chỉ nên khẳng định luôn đúng; đã đổi sang người đã có email và kiểm nút nhắc không xuất hiện. (2) test GET chỉ kiểm cơ sở dữ liệu không đổi, nên form đọc nhầm tham số GET (chỉ ảnh hưởng hiển thị) không bị phát hiện; đã kiểm form không ở trạng thái đã nhập dữ liệu.
 
+### 4.9. Đặt lặp hàng tuần (lần 12)
+
+Sửa cố ý trên bản sao, chạy riêng nhóm `bookings.test_series` (44 test).
+
+| Đột biến | Kết quả |
+|---|---|
+| Các buổi cách nhau 14 ngày | Bắt |
+| Hạn mức chỉ tính lượt cũ, không tính số buổi mới | Bắt |
+| Hạn mức lệch một (chặn cả khi vừa đủ 5) | Bắt |
+| Chỉ nêu buổi lỗi đầu tiên | Bắt |
+| Chuỗi không khóa dòng tài nguyên | Bắt |
+| Tối đa 4 buổi thay vì 5; cho phép chuỗi 1 buổi | Bắt |
+| Số thứ tự buổi bắt đầu từ 0; số buổi của chuỗi sai | Bắt |
+| Không lưu mục đích | Bắt |
+| Form coi 1 buổi là chuỗi; form không hiện từng buổi lỗi | Bắt |
+| Chỉ ghi nhật ký buổi đầu | Bắt |
+| Chuỗi luôn chờ duyệt dù tài nguyên không cần duyệt (BR-11) | Bắt |
+| Danh sách "Lượt đặt của tôi" hoặc hàng chờ duyệt không nạp trước chuỗi (số truy vấn tăng theo số buổi) | Bắt |
+| Bỏ gộp lỗi chung của mọi buổi thành một thông báo | Bắt |
+| Chỉ kiểm quá hạn 30 ngày ở buổi đầu | Bắt |
+
+18 đột biến, bắt cả 18. Một đột biến định thử (hủy một buổi hủy cả chuỗi) không áp dụng được vì không có đoạn mã tương ứng; việc hủy từng buổi được kiểm bằng test hành vi.
+
 ## 5. Lỗi và sửa
 
 **Lỗi trong mã (07/12/2026, lần 6): deadlock khi đặt đồng thời.** Test đồng thời cũ thất bại chập chờn (1 trong khoảng 13 lần chạy cả bộ). Truy nguyên cho thấy khi hai người khác nhau đặt chồng giờ đúng cùng lúc, PostgreSQL phát hiện deadlock khi kiểm ràng buộc loại trừ và hủy một giao dịch; `create_booking` chỉ dịch `IntegrityError` nên người bị hủy nhận lỗi 500 thay vì thông báo trùng lịch. Dữ liệu không bao giờ bị trùng (mỗi vòng thử đều đúng 1 lượt trong CSDL). Thử nghiệm áp lực (8 người khác nhau, đặt chồng giờ, nhiều vòng): trước khi sửa 41 lỗi trong 1.200 lượt đặt (3,4%); chỉ thêm thử lại: 14 lỗi trong 1.200; thêm khóa dòng tài nguyên (ADR-11): 0 lỗi trong 2.400. Các test thêm: 4 test xác định bằng giả lập deadlock (thử lại, báo trùng lịch thay vì lỗi, bỏ cuộc sau 3 lần, không thử lại lỗi khác), 1 test đồng thời 20 vòng, 1 test xác định rằng đặt lịch phải chờ khi dòng tài nguyên đang bị khóa. Kiểm tra ngược mục 4.5.
@@ -220,7 +244,8 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 ## 6. Hạn chế hiện tại
 
 - Email tự thêm ở trang Hồ sơ không được xác nhận qua thư: người dùng có thể nhập địa chỉ của người khác và người đó sẽ nhận thư kết quả duyệt của lượt đặt kia. Chấp nhận trong phạm vi nội bộ vì thư chỉ chứa thông tin lượt đặt của chính tài khoản đó; sản phẩm thật nên có bước xác nhận bằng liên kết.
-- Email (FR-08) chỉ gửi cho kết quả duyệt và từ chối, không gửi khi hủy (kể cả quản trị hủy hộ), không thử lại khi lỗi, gửi đồng bộ trong yêu cầu. Lệnh `send_test_email` đã thử với máy chủ SMTP giả (cổng đúng, cổng sai, bật TLS vào máy chủ không có TLS) và có test kiểm mật khẩu không bị in ra. Chưa thử với nhà cung cấp SMTP thật; người dùng mẫu dùng địa chỉ `@demo.local` nên email không tới hộp thư thật.
+- Email (FR-08) chỉ gửi cho kết quả duyệt và từ chối, không gửi khi hủy (kể cả quản trị hủy hộ), không thử lại khi lỗi, gửi đồng bộ trong yêu cầu. Lệnh `send_test_email` đã thử với máy chủ SMTP giả (cổng đúng, cổng sai, bật TLS vào máy chủ không có TLS) và có test kiểm mật khẩu không bị in ra. Chủ dự án báo đã gửi được email thật qua Gmail tới người khác (10/12/2026; mình không tự quan sát, vì sandbox không ra được SMTP ngoài). Người dùng mẫu dùng địa chỉ `@demo.local` nên email không tới hộp thư thật.
+- Đặt lặp: mỗi buổi là một lượt đặt riêng nên phải duyệt, từ chối, hủy từng buổi và mỗi buổi được duyệt gửi một email; chưa có "duyệt hoặc hủy cả chuỗi" (hồ sơ gốc không yêu cầu). Mỗi buổi tính vào hạn mức 5 lượt nên một chuỗi 5 buổi dùng hết hạn mức. Chuỗi chỉ lặp mỗi 7 ngày, không có lặp theo tháng hay chọn nhiều thứ. Chưa kiểm tay trên trình duyệt thật.
 - Nhật ký thao tác (BR-14) chỉ ghi các thao tác từ lúc có bảng `AuditLog`; các lượt đặt tạo trước đó (ví dụ dữ liệu thử trên máy) không có dòng nhật ký. Quyền "chỉ thêm" được giữ ở mức mã (`save()` và trang quản trị), còn ai có quyền truy cập trực tiếp vào cơ sở dữ liệu vẫn sửa được. Chưa kiểm tay trên trình duyệt thật.
 - Giao diện mới được kiểm bằng client kiểm thử của Django, chưa kiểm tay trên trình duyệt thật (bố cục, ô ngày giờ, màu lịch).
 - Test đồng thời chạy ở tầng ORM và tầng nghiệp vụ, chưa qua yêu cầu HTTP. Test đồng thời của duyệt/từ chối dựa vào lịch chạy luồng nên về lý thuyết có thể bỏ sót; đã chạy lặp 8 lần đều ổn định.
@@ -242,3 +267,4 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 | 09/12/2026 | Cập nhật lần chạy 9 (246 test): lệnh kiểm tra cấu hình SMTP |
 | 09/12/2026 | Cập nhật lần chạy 10 (260 test): trang Hồ sơ, thêm mục 4.8 |
 | 10/12/2026 | Cập nhật lần chạy 11 (264 test): chẩn đoán gửi email |
+| 10/12/2026 | Cập nhật lần chạy 12 (308 test): đặt lặp hàng tuần, TC-11 đạt, thêm mục 4.9; ghi nhận email Gmail thật do chủ dự án báo |

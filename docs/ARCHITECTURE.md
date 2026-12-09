@@ -70,12 +70,13 @@ erDiagram
         int decided_by_id
         datetime decided_at
         string decision_reason
-        int series_id
+        int series_id "null nếu đặt đơn"
+        int series_index "buổi thứ mấy trong chuỗi"
     }
     BOOKINGSERIES {
         int id
-        string rule "WEEKLY"
-        date until
+        int occurrences "2 đến 5, mỗi buổi cách nhau 7 ngày"
+        datetime created_at
     }
     AUDITLOG {
         int id
@@ -196,3 +197,4 @@ manage.py  requirements.txt  .env.example
 | 07/12/2026 | Thêm `AuditLog` (BR-14, W3-03), ghi trong `_insert_booking` và `_move`, trang `/bookings/audit/` cho quản trị. Bảng chỉ thêm, không sửa. Xóa lượt đặt bị chặn bởi khóa ngoại `PROTECT` nên không mất dấu vết |
 | 07/12/2026 | Thêm `bookings/notifications.py` (FR-08, W3-04): email cho người đặt khi lượt đặt được duyệt hoặc bị từ chối, kèm lý do. Hẹn gửi bằng `on_commit` trong `approve_booking` và `reject_booking`. Thêm `SITE_URL`, `EMAIL_USE_TLS`, `EMAIL_TIMEOUT` vào cấu hình. Thêm ADR-12 |
 | 09/12/2026 | Thêm trang `/profile/` (`accounts/forms.py`, `ProfileForm` chỉ có trường email) để người dùng tự đặt email nhận thông báo; thanh điều hướng có liên kết Hồ sơ; trang chủ nhắc người chưa có email. Không xác nhận email qua thư, ghi ở mục hạn chế của báo cáo kiểm thử |
+| 10/12/2026 | Thêm đặt lặp hàng tuần (US-10, W3-05): `BookingSeries` (chỉ giữ `occurrences`, vì mỗi buổi là một `Booking` riêng theo ADR-07), `Booking.series` và `series_index` (migration 0003). `create_series` tính các buổi bằng ngày địa phương cộng 7 ngày để giữ nguyên giờ qua mọi tháng, kiểm từng buổi, gom mọi buổi lỗi vào `SeriesRuleError` rồi mới từ chối cả chuỗi; khóa người dùng rồi tài nguyên như đặt đơn (`_lock_for_booking`, ADR-11) và thử lại khi deadlock. Hạn mức tính theo số buổi (BR-17). Thêm `BOOKING_MAX_SERIES` |

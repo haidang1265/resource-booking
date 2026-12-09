@@ -54,7 +54,7 @@ Mức ưu tiên: **M** phải có, **S** nên có, **C** có thể có.
 | US-07 | M | Là nhân viên, tôi muốn hủy lượt đặt của mình để nhả chỗ | Hủy được trước giờ bắt đầu; khung giờ vừa hủy đặt lại được ngay |
 | US-08 | M | Là quản trị, tôi muốn xem nhật ký thao tác để truy vết | Mỗi thay đổi trạng thái có một dòng nhật ký với người thực hiện và thời điểm |
 | US-09 | S | Là nhân viên, tôi muốn nhận email khi lượt đặt được duyệt hoặc bị từ chối | Email được gửi, nội dung nêu tài nguyên, khung giờ, kết quả. Người dùng tự thêm, sửa hoặc xóa email của mình ở trang Hồ sơ; không có email thì không nhận thư (bổ sung 09/12/2026 theo góp ý của chủ dự án) |
-| US-10 | S | Là nhân viên, tôi muốn đặt lặp hàng tuần để khỏi nhập lại | Mỗi lần lặp được kiểm tra trùng riêng; xử lý lần trùng theo quy tắc BR-12 |
+| US-10 | S | Là nhân viên, tôi muốn đặt lặp hàng tuần để khỏi nhập lại | Chọn số buổi từ 2 đến 5; mỗi buổi được kiểm tra riêng; nếu có buổi không hợp lệ thì không buổi nào được tạo và thông báo liệt kê từng buổi lỗi (BR-12, BR-17) |
 | US-11 | S | Là nhân viên, tôi muốn xuất lịch của mình ra file `.ics` | File mở được bằng ứng dụng lịch, đúng giờ theo múi giờ Việt Nam |
 | US-12 | C | Là quản trị, tôi muốn xem báo cáo tỷ lệ sử dụng theo tài nguyên | Bảng tổng hợp giờ đã đặt trên giờ mở cửa theo tuần |
 
@@ -86,11 +86,12 @@ Các giá trị cụ thể là mặc định, cấu hình được; đổi giá 
 | BR-09 | Chuyển trạng thái hợp lệ: `chờ duyệt → đã duyệt`, `chờ duyệt → từ chối`, `chờ duyệt → đã hủy`, `đã duyệt → đã hủy`. Mọi chuyển khác bị cấm |
 | BR-10 | Từ chối bắt buộc có lý do |
 | BR-11 | Tài nguyên có thể đặt cờ tự duyệt; lượt đặt vào đó vào thẳng `đã duyệt` |
-| BR-12 | Đặt lặp (nếu làm): kiểm tra từng lần; nếu có lần trùng thì từ chối cả chuỗi và liệt kê các lần trùng. Quyết định này chốt để đơn giản hóa |
+| BR-12 | Đặt lặp: kiểm tra từng buổi; nếu có buổi không hợp lệ (trùng lịch, ngoài giờ, quá 30 ngày...) thì từ chối cả chuỗi và liệt kê các buổi lỗi kèm lý do. Quyết định này chốt để đơn giản hóa. Làm xong ngày 10/12/2026 |
 | BR-13 | Thời gian lưu theo UTC; hiển thị và nhập theo giờ Việt Nam (Asia/Ho_Chi_Minh) |
 | BR-14 | Mọi thay đổi trạng thái được ghi nhật ký |
 | BR-15 | Không ai được tự duyệt lượt đặt của chính mình (kể cả quản trị). Thêm ngày 07/12/2026, xem sổ thay đổi trong `PLAN.md` |
 | BR-16 | Chỉ duyệt được lượt chưa đến giờ bắt đầu; từ chối thì không giới hạn. Người duyệt chỉ xử lý tài nguyên mình được gán; quản trị xử lý mọi tài nguyên. Thêm ngày 07/12/2026 |
+| BR-17 | Chuỗi đặt lặp có từ 2 đến 5 buổi (`BOOKING_MAX_SERIES`), mỗi buổi cách buổi trước đúng 7 ngày, cùng giờ địa phương và cùng thứ. Mỗi buổi là một lượt đặt riêng, tính vào hạn mức BR-07 và chịu mọi quy tắc khác; được duyệt, từ chối, hủy từng buổi một. Thêm ngày 10/12/2026 |
 
 ## 8. Yêu cầu chức năng và phi chức năng
 
