@@ -49,7 +49,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W3-03 | Nhật ký thao tác, trang xem nhật ký cho quản trị (xong 07/12/2026, làm sớm) | 7 | 2 | W3-01 |
 | W3-04 | Email thông báo duyệt hoặc từ chối (xong 07/12/2026, làm sớm; chủ dự án báo đã gửi được qua Gmail thật 10/12/2026) | 7 | 3 | W3-01 |
 | W3-05 | Đặt lặp hàng tuần (xong 10/12/2026, làm sớm) | 7 | 4 | W3-01 |
-| W3-06 | Xuất `.ics` (nếu đúng tiến độ) | 7 | 2 | W3-01 |
+| W3-06 | Xuất `.ics` (xong 10/12/2026, làm sớm; chưa mở thử bằng ứng dụng lịch thật) | 7 | 2 | W3-01 |
 | W3-07 | Cho 2–3 người dùng thử, ghi phản hồi; sửa lỗi | 8 | 2 | W3-01 |
 
 ### Tuần 4: nghiệm thu, bàn giao, báo cáo (khoảng 18 giờ)
@@ -123,6 +123,7 @@ Mốc tự kiểm tra:
 | 09/12/2026 (lần 10) | Theo góp ý của chủ dự án: trang Hồ sơ cho người dùng tự thêm, sửa, xóa email nhận thông báo (thay vì chỉ quản trị sửa); liên kết trên thanh điều hướng, nhắc ở trang chủ khi chưa có email; 260 test đạt | Kiểm tra ngược 11 đột biến: 2 lọt thật (test liên kết bị che bởi nút Thêm email cùng địa chỉ; test GET chưa kiểm form), đã sửa test; 1 lọt tương đương. Không xác nhận email qua thư, ghi là hạn chế |
 | 10/12/2026 (lần 11) | Chủ dự án cài Gmail thật trên Windows, gặp lỗi: lệnh `send_test_email` chỉ báo tên lỗi `SMTPServerDisconnected` nên không đoán được nguyên nhân (ngắt kết nối, quá thời gian chờ, hay tên máy lạ). Cho lệnh in nguyên văn lỗi, tên máy chào và trạng thái mật khẩu; log lỗi gửi thư nêu máy chủ và cổng; 264 test đạt | Đã loại trừ qua thử tay của chủ dự án: mạng, IPv4 và IPv6, TLS tới Gmail đều đạt; cấu hình `.env` đúng. Nguyên nhân chưa xác định, chờ kết quả chạy lệnh mới trên máy Windows |
 | 10/12/2026 (lần 12) | Chủ dự án báo đã gửi được email thật tới người khác (lỗi trước đó là nhập sai địa chỉ trong `.env`). Làm đặt lặp hàng tuần (W3-05, US-10, TC-11): chọn 2 đến 5 buổi, tất cả hoặc không buổi nào, liệt kê từng buổi lỗi; 308 test đạt | Kiểm tra ngược 18 đột biến, bắt cả 18. Test đồng thời: chuỗi đua với lượt đặt đơn và 4 chuỗi giống hệt nhau, mỗi tình huống 12 vòng, luôn đúng một bên thắng trọn vẹn. Hạn chế đã ghi: duyệt và hủy từng buổi, không có thao tác theo cả chuỗi |
+| 10/12/2026 (lần 13) | Làm xuất lịch `.ics` (W3-06, US-11): file iCalendar gồm lượt chờ duyệt (dự kiến) và đã duyệt chưa kết thúc của chính người dùng, nút tải ở Lượt đặt của tôi; 345 test đạt | Kiểm tra ngược 29 đột biến: 2 lọt thật vì lỗ hổng của test (hằng `CRLF` lấy từ mã; thiếu ca dòng ngắn theo ký tự nhưng dài theo byte), đã bổ sung. Bắt được một chuỗi escape sai trong mã nhờ chạy với cảnh báo thành lỗi. Chưa mở thử bằng Google Calendar hay Outlook, cần chủ dự án thử tay |
 
 ## 7. Sổ quản lý thay đổi
 

@@ -18,10 +18,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 10 | 09/12/2026 | 260 | Đạt | Trang Hồ sơ để người dùng tự thêm email (14 test mới) |
 | 11 | 10/12/2026 | 264 | Đạt | Lệnh `send_test_email` in nguyên nhân lỗi, tên máy chào và trạng thái mật khẩu; log lỗi gửi mail nêu máy chủ và cổng (4 test mới) |
 | 12 | 10/12/2026 | 308 | Đạt | Đặt lặp hàng tuần (US-10, BR-12, BR-17): model `BookingSeries`, `create_series`, form và view, nhãn buổi ở danh sách (44 test mới); lặp 2 lần đều đạt |
+| 13 | 10/12/2026 | 345 | Đạt | Xuất lịch `.ics` (US-11): dựng file iCalendar, view tải về, nút ở Lượt đặt của tôi (37 test mới); lặp 2 lần đều đạt |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 12: `accounts` 32, `resources` 17, `bookings` 259. Lần 12 chạy khoảng 42 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
+Phân bổ lần 13: `accounts` 32, `resources` 17, `bookings` 296. Lần 13 chạy khoảng 45 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
@@ -235,6 +236,14 @@ Sửa cố ý trên bản sao, chạy riêng nhóm `bookings.test_series` (44 te
 
 18 đột biến, bắt cả 18. Một đột biến định thử (hủy một buổi hủy cả chuỗi) không áp dụng được vì không có đoạn mã tương ứng; việc hủy từng buổi được kiểm bằng test hành vi.
 
+### 4.10. Xuất lịch .ics (lần 13)
+
+Sửa cố ý trên bản sao, chạy riêng nhóm `bookings.test_ics` (37 test). 29 đột biến: dựng file (gập dòng sai theo ký tự thay vì octet, dòng nối tiếp thiếu dấu cách, bỏ escape từng loại ký tự đặc biệt, bỏ escape xuống dòng gây chèn thuộc tính, dùng LF thay CRLF, giờ không đổi sang UTC, hoán đổi trạng thái, UID đổi theo lần xuất, liên kết hai dấu gạch chéo...) và view (không lọc theo người dùng, gồm lượt đã qua, lượt kết thúc đúng lúc xuất, chỉ lượt đã duyệt, sai thứ tự, thiếu nạp trước tài nguyên, bỏ yêu cầu đăng nhập, cho phép POST, thiếu `Cache-Control`, hiển thị inline, sai kiểu nội dung, nút luôn hiện).
+
+27 bị bắt ngay, 2 lọt thật rồi được bắt sau khi sửa test: (1) test dùng hằng `CRLF` lấy từ chính mã nên đổi hằng trong mã thì test đổi theo; đã viết thẳng `"\r\n"` trong test. (2) chưa có ca dòng ngắn theo ký tự nhưng dài theo octet (chữ có dấu 3 byte), nên kiểm "dòng ngắn thì khỏi gập" theo ký tự không bị phát hiện; đã thêm test.
+
+Kiểm chéo: có một test dùng thư viện `icalendar` (chỉ cài ở máy kiểm thử, không phải phụ thuộc của dự án, tự bỏ qua nếu thiếu) để đọc lại file, thấy đúng số sự kiện, tiêu đề (có dấu phẩy, chấm phẩy, gạch chéo ngược) và giờ UTC. Bộ test cũng bắt được một cảnh báo thật ở mã: một chuỗi `"\;"` viết thiếu một gạch chéo, hiện chạy đúng nhưng là lỗi cú pháp ở bản Python mới; đã sửa và chạy lại với cảnh báo bật thành lỗi.
+
 ## 5. Lỗi và sửa
 
 **Lỗi trong mã (07/12/2026, lần 6): deadlock khi đặt đồng thời.** Test đồng thời cũ thất bại chập chờn (1 trong khoảng 13 lần chạy cả bộ). Truy nguyên cho thấy khi hai người khác nhau đặt chồng giờ đúng cùng lúc, PostgreSQL phát hiện deadlock khi kiểm ràng buộc loại trừ và hủy một giao dịch; `create_booking` chỉ dịch `IntegrityError` nên người bị hủy nhận lỗi 500 thay vì thông báo trùng lịch. Dữ liệu không bao giờ bị trùng (mỗi vòng thử đều đúng 1 lượt trong CSDL). Thử nghiệm áp lực (8 người khác nhau, đặt chồng giờ, nhiều vòng): trước khi sửa 41 lỗi trong 1.200 lượt đặt (3,4%); chỉ thêm thử lại: 14 lỗi trong 1.200; thêm khóa dòng tài nguyên (ADR-11): 0 lỗi trong 2.400. Các test thêm: 4 test xác định bằng giả lập deadlock (thử lại, báo trùng lịch thay vì lỗi, bỏ cuộc sau 3 lần, không thử lại lỗi khác), 1 test đồng thời 20 vòng, 1 test xác định rằng đặt lịch phải chờ khi dòng tài nguyên đang bị khóa. Kiểm tra ngược mục 4.5.
@@ -245,6 +254,7 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 
 - Email tự thêm ở trang Hồ sơ không được xác nhận qua thư: người dùng có thể nhập địa chỉ của người khác và người đó sẽ nhận thư kết quả duyệt của lượt đặt kia. Chấp nhận trong phạm vi nội bộ vì thư chỉ chứa thông tin lượt đặt của chính tài khoản đó; sản phẩm thật nên có bước xác nhận bằng liên kết.
 - Email (FR-08) chỉ gửi cho kết quả duyệt và từ chối, không gửi khi hủy (kể cả quản trị hủy hộ), không thử lại khi lỗi, gửi đồng bộ trong yêu cầu. Lệnh `send_test_email` đã thử với máy chủ SMTP giả (cổng đúng, cổng sai, bật TLS vào máy chủ không có TLS) và có test kiểm mật khẩu không bị in ra. Chủ dự án báo đã gửi được email thật qua Gmail tới người khác (10/12/2026; mình không tự quan sát, vì sandbox không ra được SMTP ngoài). Người dùng mẫu dùng địa chỉ `@demo.local` nên email không tới hộp thư thật.
+- Xuất `.ics`: chưa mở thử bằng ứng dụng lịch thật (Google Calendar, Outlook, Apple Calendar); mới kiểm bằng thư viện `icalendar` và các test. Tiêu chí của US-11 "mở được bằng ứng dụng lịch" vì vậy chưa được xác nhận bằng tay. File là ảnh chụp lúc tải: lượt đổi trạng thái sau đó phải tải và nhập lại; không có `SEQUENCE` nên một số ứng dụng có thể bỏ qua bản cập nhật (ADR-13). Chỉ gồm lượt chờ duyệt và đã duyệt chưa kết thúc.
 - Đặt lặp: mỗi buổi là một lượt đặt riêng nên phải duyệt, từ chối, hủy từng buổi và mỗi buổi được duyệt gửi một email; chưa có "duyệt hoặc hủy cả chuỗi" (hồ sơ gốc không yêu cầu). Mỗi buổi tính vào hạn mức 5 lượt nên một chuỗi 5 buổi dùng hết hạn mức. Chuỗi chỉ lặp mỗi 7 ngày, không có lặp theo tháng hay chọn nhiều thứ. Chưa kiểm tay trên trình duyệt thật.
 - Nhật ký thao tác (BR-14) chỉ ghi các thao tác từ lúc có bảng `AuditLog`; các lượt đặt tạo trước đó (ví dụ dữ liệu thử trên máy) không có dòng nhật ký. Quyền "chỉ thêm" được giữ ở mức mã (`save()` và trang quản trị), còn ai có quyền truy cập trực tiếp vào cơ sở dữ liệu vẫn sửa được. Chưa kiểm tay trên trình duyệt thật.
 - Giao diện mới được kiểm bằng client kiểm thử của Django, chưa kiểm tay trên trình duyệt thật (bố cục, ô ngày giờ, màu lịch).
@@ -268,3 +278,4 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 | 09/12/2026 | Cập nhật lần chạy 10 (260 test): trang Hồ sơ, thêm mục 4.8 |
 | 10/12/2026 | Cập nhật lần chạy 11 (264 test): chẩn đoán gửi email |
 | 10/12/2026 | Cập nhật lần chạy 12 (308 test): đặt lặp hàng tuần, TC-11 đạt, thêm mục 4.9; ghi nhận email Gmail thật do chủ dự án báo |
+| 10/12/2026 | Cập nhật lần chạy 13 (345 test): xuất `.ics`, thêm mục 4.10 |

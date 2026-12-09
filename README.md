@@ -21,7 +21,8 @@ Bối cảnh là mô phỏng, dùng dữ liệu giả; không có khách hàng t
 - Đặt, duyệt hoặc từ chối, hủy lượt đặt; chống trùng lịch ở tầng cơ sở dữ liệu.
 - Nhật ký thao tác (quản trị xem ở mục Nhật ký); email cho người đặt khi lượt đặt được duyệt hoặc bị từ chối (cấu hình trong `.env`, mặc định in ra console).
 - Đặt lặp hàng tuần: chọn 2 đến 5 buổi ở form đặt; tất cả hoặc không buổi nào, thông báo liệt kê từng buổi bị trùng hoặc không hợp lệ. Mỗi buổi tính vào hạn mức 5 lượt và được duyệt, hủy riêng.
-- Nếu còn thời gian: xuất lịch `.ics`, báo cáo sử dụng.
+- Xuất lịch `.ics`: nút "Tải lịch (.ics)" ở Lượt đặt của tôi, mở được bằng Google Calendar, Outlook, Apple Calendar (chưa thử bằng tay, xem `docs/TEST-REPORT.md`).
+- Nếu còn thời gian: báo cáo sử dụng.
 
 Phạm vi đầy đủ: `docs/PROJECT.md`.
 
