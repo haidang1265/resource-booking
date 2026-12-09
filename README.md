@@ -47,6 +47,28 @@ Yêu cầu: Python 3.10 trở lên và PostgreSQL 14 trở lên. Không cần Do
 
 Đã kiểm chứng trên Linux với Python 3.13 và PostgreSQL 16 (đủ các bước). Trên Windows với PostgreSQL 19, chủ dự án đã chạy `python manage.py test` và 170 test đều đạt (07/12/2026); các bước còn lại chưa ghi nhận kết quả.
 
+## Gửi email thật (tùy chọn)
+
+Mặc định email chỉ được in ra cửa sổ đang chạy `runserver`. Để gửi ra hộp thư thật, ví dụ qua Gmail:
+
+1. Bật xác minh 2 bước cho tài khoản Google, rồi tạo **mật khẩu ứng dụng** (App password) trong phần bảo mật của tài khoản. Đây là chuỗi 16 ký tự, khác mật khẩu đăng nhập; viết liền, không dấu cách.
+2. Thêm vào tệp `.env` (mỗi giá trị một dòng, không viết chú thích cùng dòng; `.env` không được đưa vào Git):
+
+   ```
+   EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+   EMAIL_HOST=smtp.gmail.com
+   EMAIL_PORT=587
+   EMAIL_USE_TLS=true
+   EMAIL_HOST_USER=dia-chi-cua-ban@gmail.com
+   EMAIL_HOST_PASSWORD=mat-khau-ung-dung
+   DEFAULT_FROM_EMAIL=dia-chi-cua-ban@gmail.com
+   ```
+
+3. Kiểm tra cấu hình: `python manage.py send_test_email dia-chi-nhan@gmail.com`. Lệnh in cấu hình đang dùng (không in mật khẩu) và nói rõ nếu sai tài khoản hoặc sai cổng.
+4. Đặt email thật cho người đặt trong `/admin/` (người dùng mẫu dùng `@demo.local`, thư không tới được), rồi đặt và duyệt một lượt để xem email kết quả.
+
+Tắt hoặc xóa các dòng trên là quay lại chế độ in ra console. Nếu gửi lỗi, việc duyệt vẫn thành công và lỗi được ghi ở cửa sổ `runserver`.
+
 ## Cấu trúc repo
 
 ```

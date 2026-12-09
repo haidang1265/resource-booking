@@ -14,10 +14,11 @@ Công việc 8 trong hướng dẫn. Tài liệu này chỉ ghi kết quả **đ
 | 6 | 07/12/2026 | 196 | Đạt | Giao diện mới (tài nguyên theo nhóm, lịch gộp khối, trang chủ, form có quy định); sửa lỗi deadlock khi đặt đồng thời (6 test mới); lặp 6 lần đều đạt |
 | 7 | 07/12/2026 | 221 | Đạt | Nhật ký thao tác BR-14: model, ghi trong giao dịch, trang cho quản trị (25 test mới); lặp 3 lần đều đạt |
 | 8 | 07/12/2026 | 239 | Đạt | Email thông báo duyệt hoặc từ chối (18 test mới); lặp 2 lần đều đạt |
+| 9 | 09/12/2026 | 246 | Đạt | Lệnh `send_test_email` kiểm tra cấu hình SMTP (7 test mới) |
 
 Môi trường lần 2 và 3: Ubuntu, Python 3.13.18, Django 5.2.20, psycopg 3.3.9, PostgreSQL 16.15. Lệnh: `python manage.py test` (kèm `DEBUG=true`, kết nối PostgreSQL thật), khoảng 10 giây.
 
-Phân bổ lần 8: `accounts` 18, `resources` 17, `bookings` 204. Lần 8 chạy khoảng 41 giây, lặp 2 lần liên tiếp đều đạt (lần 7 lặp 3 lần, lần 6 lặp 6 lần).
+Phân bổ lần 9: `accounts` 18, `resources` 17, `bookings` 211. Lần 9 chạy khoảng 39 giây (lần 8 lặp 2 lần, lần 7 lặp 3 lần, lần 6 lặp 6 lần).
 
 **Lần chạy trên Windows (do chủ dự án báo, 07/12/2026):** `python manage.py test` trên máy Windows của chủ dự án với PostgreSQL 19: `Ran 170 tests in 73.524s`, `OK`. Mình không tự chạy được nên số liệu này là lời báo lại của chủ dự án; phiên bản Python và Windows chưa được ghi.
 
@@ -197,7 +198,7 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 
 ## 6. Hạn chế hiện tại
 
-- Email (FR-08) chỉ gửi cho kết quả duyệt và từ chối, không gửi khi hủy (kể cả quản trị hủy hộ), không thử lại khi lỗi, gửi đồng bộ trong yêu cầu. Chưa thử với nhà cung cấp SMTP thật; người dùng mẫu dùng địa chỉ `@demo.local` nên email không tới hộp thư thật.
+- Email (FR-08) chỉ gửi cho kết quả duyệt và từ chối, không gửi khi hủy (kể cả quản trị hủy hộ), không thử lại khi lỗi, gửi đồng bộ trong yêu cầu. Lệnh `send_test_email` đã thử với máy chủ SMTP giả (cổng đúng, cổng sai, bật TLS vào máy chủ không có TLS) và có test kiểm mật khẩu không bị in ra. Chưa thử với nhà cung cấp SMTP thật; người dùng mẫu dùng địa chỉ `@demo.local` nên email không tới hộp thư thật.
 - Nhật ký thao tác (BR-14) chỉ ghi các thao tác từ lúc có bảng `AuditLog`; các lượt đặt tạo trước đó (ví dụ dữ liệu thử trên máy) không có dòng nhật ký. Quyền "chỉ thêm" được giữ ở mức mã (`save()` và trang quản trị), còn ai có quyền truy cập trực tiếp vào cơ sở dữ liệu vẫn sửa được. Chưa kiểm tay trên trình duyệt thật.
 - Giao diện mới được kiểm bằng client kiểm thử của Django, chưa kiểm tay trên trình duyệt thật (bố cục, ô ngày giờ, màu lịch).
 - Test đồng thời chạy ở tầng ORM và tầng nghiệp vụ, chưa qua yêu cầu HTTP. Test đồng thời của duyệt/từ chối dựa vào lịch chạy luồng nên về lý thuyết có thể bỏ sót; đã chạy lặp 8 lần đều ổn định.
@@ -216,3 +217,4 @@ Một lỗ hổng trong **bộ test** được phát hiện qua kiểm tra ngư�
 | 07/12/2026 | Cập nhật lần chạy 3 (112 test), thêm mức kiểm "view" cho TC-01, 02, 05, 07; thêm kiểm tra ngược giao diện (mục 4.3) |
 | 07/12/2026 | Cập nhật lần chạy 7 (221 test): nhật ký thao tác (BR-14), thêm mục 4.6 |
 | 07/12/2026 | Cập nhật lần chạy 8 (239 test): email thông báo (FR-08), thêm mục 4.7 |
+| 09/12/2026 | Cập nhật lần chạy 9 (246 test): lệnh kiểm tra cấu hình SMTP |
