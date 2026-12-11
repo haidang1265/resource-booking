@@ -48,7 +48,7 @@ Yêu cầu: Python 3.10 trở lên và PostgreSQL 14 trở lên.
 
 Đã kiểm chứng trên Linux với Python 3.13 và PostgreSQL 16 (đủ các bước). Trên Windows với PostgreSQL 19, chủ dự án đã chạy `python manage.py test` và 170 test đều đạt (07/12/2026); các bước còn lại chưa ghi nhận kết quả.
 
-## Gửi email thật (tùy chọn)
+## Gửi email thật
 
 Mặc định email chỉ được in ra cửa sổ đang chạy `runserver`. Để gửi ra hộp thư thật, ví dụ qua Gmail:
 
