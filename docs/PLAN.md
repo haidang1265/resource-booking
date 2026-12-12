@@ -30,7 +30,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W1-07 | Mô hình người dùng, đăng nhập, ba vai trò, script dữ liệu mẫu | 7 | 3 | W1-06 | Xong (07/12/2026, 15 test đạt trên PostgreSQL 16) |
 | W1-08 | Đẩy repo lên GitHub, xác nhận người chấm truy cập được | 6 | 0,5 | | Một phần: đã đẩy lên GitHub (07/12/2026); còn xác nhận quyền truy cập cho người chấm |
 
-### Tuần 2: luồng cốt lõi chạy trọn (khoảng 18 giờ)
+### Tuần 2: luồng cốt lõi chạy trọn 
 
 | ID | Công việc | CV | Giờ | Phụ thuộc |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W2-04 | Tạo lượt đặt, kiểm tra BR-01 đến BR-07, thông báo lỗi dễ hiểu (tầng nghiệp vụ và form đặt xong 07/12/2026) | 7 | 4 | W2-01 |
 | W2-05 | Test TC-01 đến TC-07 và test đồng thời TC-04 (đã có ở tầng nghiệp vụ; TC-01, 02, 05, 07 đã kiểm qua view ngày 07/12/2026; còn kiểm tay trên trình duyệt) | 8 | 4 | W2-04 |
 
-### Tuần 3: hoàn thiện nghiệp vụ và kiểm thử (khoảng 20 giờ)
+### Tuần 3: hoàn thiện nghiệp vụ và kiểm thử 
 
 | ID | Công việc | CV | Giờ | Phụ thuộc |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 | W3-06 | Xuất `.ics` (xong 10/12/2026, làm sớm; chưa mở thử bằng ứng dụng lịch thật) | 7 | 2 | W3-01 |
 | W3-07 | Cho 2–3 người dùng thử, ghi phản hồi; sửa lỗi | 8 | 2 | W3-01 |
 
-### Tuần 4: nghiệm thu, bàn giao, báo cáo (khoảng 18 giờ)
+### Tuần 4: nghiệm thu, bàn giao, báo cáo 
 
 | ID | Công việc | CV | Giờ | Phụ thuộc |
 |---|---|---|---|---|
