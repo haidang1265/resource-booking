@@ -17,7 +17,7 @@ Ngày bắt đầu thực tế: **06/12/2026** (commit đầu tiên). Các mốc
 
 Ước lượng bằng giờ. "CV" là số thứ tự công việc (1 đến 10) trong hướng dẫn báo cáo. Trạng thái: Xong, Đang làm, Chưa.
 
-### Tuần 1: khởi động và thiết kế (khoảng 16 giờ)
+### Tuần 1: khởi động và thiết kế 
 
 | ID | Công việc | CV | Giờ | Phụ thuộc | Trạng thái (06/12/2026) |
 |---|---|---|---|---|---|
